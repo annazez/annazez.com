@@ -1,4 +1,6 @@
-import { hostOf } from '../../src/lib/profile.ts';
+import { BUSINESS } from '../../src/data/site.ts';
+import { languageName } from '../../src/i18n/locales.ts';
+import { businessText, hostOf } from '../../src/lib/profile.ts';
 import {
   ACTIVE,
   ALL,
@@ -13,9 +15,11 @@ import {
   map,
   off,
   on,
+  onAny,
   openMap,
   pick,
   SAMPLE,
+  shown,
   stop,
   stops,
   STOPS,
@@ -28,30 +32,34 @@ import {
 
 test.describe('the sign', () => {
   for (const locale of LOCALES) {
-    test(`the page gives the name, one lead and the two ways to reach the owner (${locale})`, async ({ page }) => {
+    test(`the page gives the name, one lead, the offer and the two ways to reach the owner (${locale})`, async ({
+      page,
+    }) => {
       const { problems } = watchPage(page);
       await openMap(page, { locale });
 
       await expect(page.locator('h1')).toHaveText('Anna Zezulka');
       await expect(page.locator('h1')).toHaveCount(1);
-      await expect(page.locator('.sign__lead')).toBeVisible();
-      // The two links are in the sign and, for a reader at the end of the map, in the foot.
-      for (const part of ['.sign', '.foot']) {
-        const linkedin = page.locator(`${part} .contact__linkedin`);
-        await expect(linkedin).toHaveAttribute('href', 'https://www.linkedin.com/in/anna-zezulka/');
-        await expect(page.locator(`${part} .contact__email`)).toHaveText('anna.zezulka@pm.me');
-        await expect(page.locator(`${part} .contact__email`)).toHaveAttribute('href', 'mailto:anna.zezulka@pm.me');
-      }
+      await expect(page.locator('.sign__lead')).toHaveText(texts(locale).sign.lead);
+      // The offer says that the owner accepts new work, and the two ways to answer it come next.
+      await expect(page.locator('.sign__offer')).toHaveText(texts(locale).sign.offer);
+      await expect(page.locator('.sign__offer + .contact')).toBeVisible();
+      const linkedin = page.locator('.sign .contact__linkedin');
+      await expect(linkedin).toHaveAttribute('href', 'https://www.linkedin.com/in/anna-zezulka/');
+      await expect(page.locator('.sign .contact__email')).toHaveText('anna.zezulka@pm.me');
+      await expect(page.locator('.sign .contact__email')).toHaveAttribute('href', 'mailto:anna.zezulka@pm.me');
       expect(problems).toEqual([]);
     });
 
-    test(`the page has one contact address and no telephone number (${locale})`, async ({ page }) => {
+    test(`the page shows the two ways to reach the owner one time, and no telephone number (${locale})`, async ({
+      page,
+    }) => {
       await openMap(page, { locale });
-      // The address is at the start of the page and at its end.
-      await expect(page.locator('a[href^="mailto:"]')).toHaveCount(2);
-      for (const link of await page.locator('a[href^="mailto:"]').all()) {
-        await expect(link).toHaveAttribute('href', 'mailto:anna.zezulka@pm.me');
-      }
+      // Content rule 10: the sign has the contact, and no other part of the page has it again.
+      await expect(page.locator('.contact')).toHaveCount(1);
+      await expect(page.locator('a[href*="linkedin.com"]')).toHaveCount(1);
+      await expect(page.locator('a[href^="mailto:"]')).toHaveCount(1);
+      await expect(page.locator('a[href^="mailto:"]')).toHaveAttribute('href', 'mailto:anna.zezulka@pm.me');
       await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
       expect(new Set((await page.locator('body').innerText()).match(/[\w.+-]+@[\w-]+\.[\w.]+/g))).toEqual(
         new Set(['anna.zezulka@pm.me']),
@@ -59,8 +67,9 @@ test.describe('the sign', () => {
     });
   }
 
-  test('the LinkedIn link and the e-mail address are on the first screen', async ({ page }) => {
+  test('the offer, the LinkedIn link and the e-mail address are on the first screen', async ({ page }) => {
     await openMap(page);
+    await expect(page.locator('.sign__offer')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.sign .contact__linkedin')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.sign .contact__email')).toBeInViewport({ ratio: 1 });
   });
@@ -71,8 +80,31 @@ test.describe('the sign', () => {
   });
 });
 
+test.describe('the foot', () => {
+  for (const locale of LOCALES) {
+    test(`it gives the business data that Czech law demands (${locale})`, async ({ page }) => {
+      await openMap(page, { locale });
+      const business = page.locator('.foot__business');
+      await expect(business).toHaveText(businessText(locale));
+      // The name, the identification number, the registered office and the entry in the trade register.
+      await expect(business).toContainText('Anna Zezulka');
+      await expect(business).toContainText(BUSINESS.id);
+      await expect(business).toContainText('Sokolská třída 1263/24');
+      await expect(business).toContainText(BUSINESS.register);
+      await expect(business).toContainText(locale === 'cs' ? 'živnostenském rejstříku' : 'Trade Licensing Register');
+    });
+  }
+
+  test('it has two notes about the site, and the link to the source code', async ({ page }) => {
+    await openMap(page);
+    await expect(page.locator('.foot__notes')).toContainText(texts().foot.privacy);
+    await expect(page.locator('.foot__source')).toHaveText(texts().foot.source);
+    await expect(page.locator('.foot__source')).toHaveAttribute('href', 'https://github.com/annazez/annazez.com');
+  });
+});
+
 test.describe('the map', () => {
-  test('it has each line with its mark and its name, and the choice of all lines', async ({ page }) => {
+  test('it has each line with its mark and its name, and no line is selected', async ({ page }) => {
     await openMap(page);
     await expect(page.locator('.line[data-line]')).toHaveCount(LINES.length);
     expect(
@@ -81,9 +113,11 @@ test.describe('the map', () => {
         .evaluateAll((rows) => rows.map((row) => (row as HTMLElement).dataset.line)),
     ).toEqual([...LINES]);
     for (const line of LINES) await expect(pick(page, line)).not.toBeChecked();
-    await expect(pick(page, 'all')).toBeChecked();
     await expect(page.locator('.line[data-line] .line__name')).toHaveText(content().lines.map(({ name }) => name));
-    await expect(page.getByRole('group', { name: texts().map.pick }).getByRole('radio')).toHaveCount(LINES.length + 1);
+    // Each line is one switch, and the map has no other control for the lines (design rule 17).
+    await expect(page.getByRole('group', { name: texts().map.pick }).getByRole('checkbox')).toHaveCount(LINES.length);
+    await expect(map(page).locator('input')).toHaveCount(LINES.length);
+    await expect(map(page).locator('button, select')).toHaveCount(0);
   });
 
   test('it has each stop one time, the newest first', async ({ page }) => {
@@ -133,12 +167,16 @@ test.describe('the map', () => {
     }, LINES.length);
 
     for (const [lane, pieces] of lanes.entries()) {
-      // A line has its first row, the row of all lines, and one row for each stop down to its last stop.
-      expect(pieces.length, LINES[lane]).toBeGreaterThan(2);
+      // A line has its first row, and one row for each stop down to its last stop.
+      expect(pieces.length, LINES[lane]).toBeGreaterThan(1);
       for (const [index, piece] of pieces.entries()) {
         const next = pieces[index + 1];
-        // A piece ends where the next piece starts, in the same lane: no gap and no step to the side.
-        if (next) expect(Math.abs(next.top - piece.bottom), `${LINES[lane]}, row ${index}`).toBeLessThan(0.75);
+        // A piece reaches one pixel into the next row, in the same lane: no gap and no step to the side.
+        // Without that pixel, a screen that draws a part of a pixel shows a gap between two rows.
+        if (next) {
+          expect(piece.bottom - next.top, `${LINES[lane]}, row ${index}`).toBeGreaterThan(0.5);
+          expect(piece.bottom - next.top, `${LINES[lane]}, row ${index}`).toBeLessThan(1.75);
+        }
         expect(Math.abs(piece.centre - (pieces[0]?.centre ?? 0)), `${LINES[lane]}, row ${index}`).toBeLessThan(0.5);
       }
     }
@@ -267,22 +305,53 @@ test.describe('a stop', () => {
   });
 });
 
-test.describe('one line', () => {
+test.describe('the lines as switches', () => {
   test('a click on a line shows only the stops of that line, and its skills', async ({ page }) => {
     await openMap(page);
     for (const { id: line, skills } of content().lines) {
       await pick(page, line).check();
 
-      expect(
-        await stops(page)
-          .filter({ visible: true })
-          .evaluateAll((rows) => rows.map((row) => (row as HTMLElement).dataset.stop)),
-        line,
-      ).toEqual(on(line).map(({ id }) => id));
+      expect(await shown(page), line).toEqual(on(line).map(({ id }) => id));
       await expect(page.locator(`.line[data-line="${line}"] .line__skills li`)).toHaveText(withCommas(skills));
-      // Only the line of the choice shows its skills.
+      // Only the selected line shows its skills.
       await expect(page.locator('.line__skills').filter({ visible: true })).toHaveCount(1);
+      await pick(page, line).uncheck();
     }
+  });
+
+  test('a second click on the same line clears it, and the map shows each line again', async ({ page }) => {
+    await openMap(page);
+    for (const line of LINES) {
+      const name = page.locator(`.line[data-line="${line}"] .line__name`);
+      await name.click();
+      await expect(pick(page, line), line).toBeChecked();
+      await expect(stops(page).filter({ visible: true }), line).toHaveCount(on(line).length);
+
+      await name.click();
+      await expect(pick(page, line), line).not.toBeChecked();
+      await expect(stops(page).filter({ visible: true }), line).toHaveCount(STOPS);
+      await expect(page.locator('.line__skills').filter({ visible: true }), line).toHaveCount(0);
+    }
+  });
+
+  test('two selected lines show the stops of the two lines, and a click on one of them leaves the other', async ({
+    page,
+  }) => {
+    await openMap(page);
+    const first = lineOf(SAMPLE.single);
+    // The second line has a stop that is not on the first line, so the two lines show more than one line does.
+    const second =
+      LINES.find((line) => line !== first && on(line).some(({ lines }) => !lines.includes(first))) ?? LINES[0];
+    await pick(page, first).check();
+    await pick(page, second).check();
+
+    expect(await shown(page)).toEqual(onAny([first, second]).map(({ id }) => id));
+    expect(onAny([first, second]).length).toBeGreaterThan(on(first).length);
+    await expect(page.locator('.line__skills').filter({ visible: true })).toHaveCount(2);
+
+    await page.locator(`.line[data-line="${first}"] .line__name`).click();
+    await expect(pick(page, second)).toBeChecked();
+    expect(await shown(page)).toEqual(on(second).map(({ id }) => id));
   });
 
   test('the other lines go away, and the marks of a shared stop stay', async ({ page }) => {
@@ -301,48 +370,36 @@ test.describe('one line', () => {
     await expect(row.locator('.rail__link')).toBeVisible();
   });
 
-  test('the name of each line stays, so the reader can go to a different line or back to all lines', async ({
-    page,
-  }) => {
+  test('the name of each line stays, and the name of a selected line is the heaviest', async ({ page }) => {
     await openMap(page);
-    const first = LINES[0];
-    const later = LINES.at(-1) ?? first;
+    const [first, later] = [LINES[0], LINES.at(-1) ?? LINES[0]];
+    const weight = (line: string): Promise<number> =>
+      page
+        .locator(`.line[data-line="${line}"] .line__name`)
+        .evaluate((name) => Number(getComputedStyle(name).fontWeight));
+    const before = await weight(first);
+
     await pick(page, later).check();
     for (const line of LINES) await expect(page.locator(`.line[data-line="${line}"] .line__name`)).toBeVisible();
+    // A colour never tells a thing alone: the weight of the name says which line is selected.
+    expect(await weight(later)).toBeGreaterThan(before);
+    expect(await weight(first)).toBeLessThan(before);
 
-    await pick(page, first).check();
-    await expect(pick(page, later)).not.toBeChecked();
-    await expect(stop(page, on(first)[0]?.id ?? '')).toBeVisible();
-    await expect(stop(page, off(first).id)).toBeHidden();
-
-    await pick(page, 'all').check();
-    await expect(stops(page).filter({ visible: true })).toHaveCount(STOPS);
-    await expect(page.locator('.line__skills').filter({ visible: true })).toHaveCount(0);
+    await pick(page, later).uncheck();
+    expect(await weight(first)).toBe(before);
+    expect(await weight(later)).toBe(before);
   });
 
-  test('a click on the name of a line selects the line', async ({ page }) => {
+  test('the keyboard selects a line and clears it', async ({ page }) => {
     await openMap(page);
     const line = LINES.at(-1) ?? LINES[0];
-    await page.locator(`.line[data-line="${line}"] .line__name`).click();
+    await pick(page, line).focus();
+    await page.keyboard.press('Space');
     await expect(pick(page, line)).toBeChecked();
-    await expect(stop(page, on(line)[0]?.id ?? '')).toBeVisible();
     await expect(stop(page, off(line).id)).toBeHidden();
-  });
-
-  test('the arrow keys go from line to line', async ({ page, browserName }) => {
-    test.skip(
-      browserName === 'webkit',
-      'Safari gives the keyboard focus to a radio button only with a system setting.',
-    );
-    await openMap(page);
-    const last = LINES.at(-1) ?? LINES[0];
-    await pick(page, 'all').focus();
-    await page.keyboard.press('ArrowUp');
-    await expect(pick(page, last)).toBeChecked();
-    await expect(stop(page, off(last).id)).toBeHidden();
-    await page.keyboard.press('ArrowDown');
-    await expect(pick(page, 'all')).toBeChecked();
-    await expect(stop(page, off(last).id)).toBeVisible();
+    await page.keyboard.press('Space');
+    await expect(pick(page, line)).not.toBeChecked();
+    await expect(stop(page, off(line).id)).toBeVisible();
   });
 
   test('each line has a stop, and the number of the active stops stays the number of the full map', async ({
@@ -354,6 +411,78 @@ test.describe('one line', () => {
       expect(on(line).length, line).toBeGreaterThan(0);
       await expect(stops(page).filter({ visible: true }), line).toHaveCount(on(line).length);
       await expect(page.locator('[data-today]')).toContainText(tally('en', ACTIVE));
+      await pick(page, line).uncheck();
     }
+  });
+});
+
+test.describe('the selected lines in the address of the page', () => {
+  /** The part of the address that names the selected lines. */
+  const query = (lines: readonly string[]): string => (lines.length > 0 ? `?line=${lines.join('&line=')}` : '');
+  const search = (page: { url(): string }): string => new URL(page.url()).search;
+
+  test('the address follows each click, so a reader can share the map of one field', async ({ page }) => {
+    await openMap(page);
+    const [first, second] = [LINES.at(1) ?? LINES[0], LINES[0]];
+    await pick(page, first).check();
+    expect(search(page)).toBe(query([first]));
+    // The address names the lines in the order of the lanes, not in the order of the clicks.
+    await pick(page, second).check();
+    expect(search(page)).toBe(query(LINES.filter((line) => line === first || line === second)));
+    await pick(page, first).uncheck();
+    await pick(page, second).uncheck();
+    expect(search(page)).toBe('');
+    expect(page.url().endsWith('/')).toBe(true);
+  });
+
+  test('an address with a line opens the map with that line selected', async ({ page }) => {
+    const line = lineOf(SAMPLE.shared);
+    await page.goto(`${home('en')}${query([line])}`);
+    await expect(map(page)).toHaveClass(/is-live/);
+    await expect(pick(page, line)).toBeChecked();
+    expect(await shown(page)).toEqual(on(line).map(({ id }) => id));
+
+    // The selection stays after the reader loads the page again.
+    await page.reload();
+    await expect(pick(page, line)).toBeChecked();
+    expect(await shown(page)).toEqual(on(line).map(({ id }) => id));
+  });
+
+  test('an address with two lines and with a stop selects the lines and opens the stop', async ({ page }) => {
+    const { id, lines } = SAMPLE.shared;
+    await page.goto(`${home('en')}${query(lines)}#${id}`);
+    await expect(map(page)).toHaveClass(/is-live/);
+    for (const line of lines) await expect(pick(page, line)).toBeChecked();
+    expect(await shown(page)).toEqual(onAny(lines).map(({ id: name }) => name));
+    await expect(stop(page, id).locator('details')).toHaveAttribute('open', '');
+    expect(new URL(page.url()).hash).toBe(`#${id}`);
+  });
+
+  test('a name in the address that is no line selects nothing, and the address loses it', async ({ page }) => {
+    const { problems } = watchPage(page);
+    await page.goto(`${home('en')}?line=tram&line=`);
+    await expect(map(page)).toHaveClass(/is-live/);
+    await expect(page.locator('.line__pick:checked')).toHaveCount(0);
+    await expect(stops(page).filter({ visible: true })).toHaveCount(STOPS);
+    expect(search(page)).toBe('');
+    expect(problems).toEqual([]);
+  });
+
+  test('the link to the other language keeps the selected lines', async ({ page }) => {
+    await openMap(page);
+    const line = LINES.at(-1) ?? LINES[0];
+    const link = page.getByRole('link', { name: languageName.cs });
+    await expect(link).toHaveAttribute('href', /\/cs\/$/);
+
+    await pick(page, line).check();
+    await expect(link).toHaveAttribute('href', new RegExp(`/cs/\\?line=${line}$`));
+    await link.click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
+    await expect(pick(page, line)).toBeChecked();
+    expect(await shown(page)).toEqual(on(line).map(({ id }) => id));
+
+    // Without a selected line, the link is the plain address of the other language again.
+    await pick(page, line).uncheck();
+    await expect(page.getByRole('link', { name: languageName.en })).toHaveAttribute('href', /:\d+\/$/);
   });
 });

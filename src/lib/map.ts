@@ -37,11 +37,6 @@ export function startRows<Line extends string>(lines: readonly Line[]): Row<Line
   }));
 }
 
-/** A row without a stop, between the starts and the first stop: each line passes. */
-export function passRow<Line extends string>(lines: readonly Line[]): Row<Line> {
-  return { lanes: lines.map((line) => ({ line, segment: 'through', stop: false })) };
-}
-
 /**
  * One row for each stop, in the order of the stops. A line passes each row down to its last stop and ends there.
  * Each line needs one stop at least: a line without a stop has no place to end.

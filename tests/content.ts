@@ -53,6 +53,9 @@ export const on = (line: LineId): StopView[] => ALL.filter(({ lines: own }) => o
 /** The first stop that is not on a line. */
 export const off = (line: LineId): StopView =>
   example(`a stop that is not on the line "${line}"`, ({ lines: own }) => !own.includes(line));
+/** The stops of one line or more, in the order of the map: a stop is there if one of its lines is. */
+export const onAny = (lines: readonly LineId[]): StopView[] =>
+  ALL.filter(({ lines: own }) => own.some((line) => lines.includes(line)));
 /** The first line of a stop, in the order of the lanes. */
 export const lineOf = ({ lines: own }: StopView): LineId => own[0] ?? LINES[0];
 /** The lane of a line, from 1. */
@@ -104,7 +107,7 @@ export const SAMPLE = {
     example('a stop', () => true),
 } as const;
 
-/** The text of the row "All lines" after the date: the number of the active stops and of all stops. */
+/** The text under the key of the marks after the date: the number of the active stops and of all stops. */
 export function tally(locale: Locale, running: number): string {
   const mark = '\u0000';
   const text = insert(texts(locale).map.today, { date: mark, running: String(running), total: String(STOPS) });

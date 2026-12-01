@@ -20,6 +20,18 @@ test.describe('an address without a page', () => {
       expect(problems).toEqual([]);
     });
 
+    test(`${path} is one column: the title, the sentence and the way back, from the top`, async ({ page }) => {
+      await page.goto(path);
+      const parts = [];
+      for (const part of ['h1', 'p', 'a']) parts.push(await page.locator(`.missing > ${part}`).boundingBox());
+      const [title, sentence, link] = parts;
+      // A wide screen once put the sentence in a second column, next to the title.
+      expect(Math.abs((sentence?.x ?? 0) - (title?.x ?? -9))).toBeLessThan(1);
+      expect(Math.abs((link?.x ?? 0) - (title?.x ?? -9))).toBeLessThan(1);
+      expect(sentence?.y ?? 0).toBeGreaterThan((title?.y ?? 0) + (title?.height ?? 0) - 1);
+      expect(link?.y ?? 0).toBeGreaterThan((sentence?.y ?? 0) + (sentence?.height ?? 0) - 1);
+    });
+
     test(`${path} is not a page for a search engine or for a shared link`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');

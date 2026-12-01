@@ -40,7 +40,7 @@ const oneName = (name: string, names: readonly string[], description: string, re
   additionalProperties: false,
 });
 
-/** The value of `show_line` that shows each line again. */
+/** The value of `show_line` that clears the selection, so the map shows each line again. */
 export const ALL_LINES = 'all';
 
 /** The tools of the map. `lines` and `stops` are the names that a tool accepts. */
@@ -74,7 +74,7 @@ export function mapToolSpecs(
     showLine: {
       name: 'show_line',
       title: 'Show one line',
-      description: `Shows only the stops of one line on the screen, with the skills of that field. The value "${ALL_LINES}" shows each line again. Call list_lines first to find the name of the line.`,
+      description: `Selects one line on the screen: the map then shows only the stops of that line, with the skills of that field. The value "${ALL_LINES}" clears the selection and shows each line again. Call list_lines first to find the name of the line.`,
       inputSchema: oneName('line', [...lines, ALL_LINES], `Name of a line, or "${ALL_LINES}".`, true),
       annotations: { readOnlyHint: false },
     },

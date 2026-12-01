@@ -43,7 +43,7 @@ test.describe('content policy', () => {
     const { problems } = watchPage(page);
     await openMap(page, { motion: true });
     for (const line of LINES) await pick(page, line).check();
-    await pick(page, 'all').check();
+    for (const line of LINES) await pick(page, line).uncheck();
     await stop(page, SAMPLE.linked.id).locator('summary').click();
     await stop(page, SAMPLE.fixed.id).locator('summary').click();
     await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));

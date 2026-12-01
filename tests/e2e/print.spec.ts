@@ -42,6 +42,15 @@ test.describe('the print form', () => {
     await page.emulateMedia({ media: 'print' });
     await expect(stops(page).filter({ visible: true })).toHaveCount(on(line).length);
     expect(on(line).length).toBeLessThan(STOPS);
+    // The paper names the selected line only, with its skills.
+    await expect(page.locator('.line[data-line]').filter({ visible: true })).toHaveCount(1);
+    await expect(page.locator(`.line[data-line="${line}"] .line__skills`)).toBeVisible();
+  });
+
+  test('paper names each line if the reader selected no line', async ({ page }) => {
+    await openMap(page);
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('.line[data-line]').filter({ visible: true })).toHaveCount(LINES.length);
   });
 
   test('Chromium prints the full map with each stop open', async ({ page, browserName }, info) => {

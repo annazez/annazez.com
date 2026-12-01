@@ -4,11 +4,11 @@
  * All of it comes from the same texts and data as the pages, so it cannot go out of date.
  */
 import type { LineId } from '../data/lines.ts';
-import { EMAIL, LINKEDIN, NAME, REPOSITORY, SITE } from '../data/site.ts';
+import { BUSINESS, EMAIL, LINKEDIN, NAME, REPOSITORY, SITE } from '../data/site.ts';
 import type { Moment, StopId } from '../data/stops.ts';
 import { useDictionary } from '../i18n/index.ts';
 import { defaultLocale, localePath, locales, type Locale } from '../i18n/locales.ts';
-import { profile } from './profile.ts';
+import { businessText, profile } from './profile.ts';
 
 /** Full address of a path on the site. */
 export const absolute = (path: string): string => new URL(path, SITE).href;
@@ -22,7 +22,7 @@ export const profileMd = (locale: Locale): string => localePath(locale, '/profil
 export const profileJson = (locale: Locale): string => localePath(locale, '/profile.json');
 
 const SUMMARY =
-  'Anna Zezulka is a full-stack developer and a psychology student from Ostrava, Czech Republic. She works on two research projects at the University of Ostrava, builds websites and web apps as a freelance developer, leads the PR of a climate NGO and develops an app for the mental well-being of students.';
+  'Anna Zezulka is a full-stack developer and a psychology student from Ostrava, Czech Republic. She works on two research projects at the University of Ostrava, builds websites and web apps as a freelance developer, leads the PR of a climate NGO and develops an app for the mental well-being of students. She is open to new projects and collaboration.';
 
 // llms.txt
 
@@ -74,7 +74,8 @@ export function profileText(locale: Locale): string {
   const head = [
     `# ${NAME}`,
     `> ${plain(t.sign.lead)}`,
-    list([`LinkedIn: ${LINKEDIN}`, `E-mail: ${EMAIL}`, t.sign.languages]),
+    plain(t.sign.offer),
+    list([`LinkedIn: ${LINKEDIN}`, `E-mail: ${EMAIL}`, businessText(locale)]),
   ];
   const fields = lines.flatMap(({ name, skills }) => [`### ${plain(name)}`, list(skills)]);
   const places = stops.flatMap(({ title, place, years, kindName, lineNames, skills, link, text }) => [
@@ -99,9 +100,12 @@ export function profileText(locale: Locale): string {
 export interface ProfileData {
   name: string;
   about: string;
-  languages: string;
+  /** What the owner offers to a visitor. */
+  offer: string;
   linkedin: string;
   email: string;
+  /** The business data of the owner from the public register: her identification number, her office, her register. */
+  business: { id: string; office: string; register: string };
   /** The address of the page with the same content. */
   page: string;
   lines: { line: LineId; name: string; skills: string[]; stops: number }[];
@@ -128,9 +132,10 @@ export function profileData(locale: Locale): ProfileData {
   return {
     name: NAME,
     about: plain(sign.lead),
-    languages: plain(sign.languages),
+    offer: plain(sign.offer),
     linkedin: LINKEDIN,
     email: EMAIL,
+    business: { ...BUSINESS },
     page: absolute(localePath(locale)),
     lines: lines.map(({ id, name, skills }) => ({
       line: id,
@@ -248,7 +253,6 @@ export function profileJsonLd(locale: Locale): object {
       email: `mailto:${EMAIL}`,
       sameAs: [LINKEDIN],
       address: { '@type': 'PostalAddress', addressLocality: 'Ostrava', addressCountry: 'CZ' },
-      knowsLanguage: ['cs', 'en', 'de'],
       knowsAbout: [...new Set(skills)],
     },
   };

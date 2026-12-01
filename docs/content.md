@@ -15,12 +15,13 @@ Write for the first reader. A label must be clear to a person who hears of the o
 
 ## What the page says
 
-The page answers three questions, in this order.
+The page answers four questions, in this order.
 
 | Question                   | Part of the page                                           |
 | -------------------------- | ---------------------------------------------------------- |
 | Who is this?               | The sign: the name and one sentence                        |
-| How do I reach her?        | The two contact links, in the sign and in the foot         |
+| Does she accept new work?  | The sign: the offer of collaboration                       |
+| How do I reach her?        | The sign: the two contact links                            |
 | What does she do, and how? | The map: the lines, the stops and the skills of each field |
 
 The map has one idea: the owner works in many fields, and her best work connects them. So a stop on two or more lines is the most important shape of the map.
@@ -76,6 +77,12 @@ The limits are rules, and a unit test keeps them (`tests/unit/texts.test.ts`). A
 - A stop names a public organisation or a project of the owner. It does not name a private client or a private person.
 - The site says nothing about the private life of the owner: no health, no family, no home address.
 
+## The offer
+
+The sign has a short offer of collaboration, between the sentence about the owner and the contact links. Without the offer, the page reads as a record of past work, and a visitor does not learn that the owner accepts new work.
+
+The offer says that the owner is open to new projects, and it asks the visitor to write. It gives no price and no promise. The two contact links come directly after it, so the visitor can answer at once.
+
 ## The contact
 
 The page gives two ways to reach the owner, and no more.
@@ -87,6 +94,23 @@ The page gives two ways to reach the owner, and no more.
 
 `src/data/site.ts` holds the two values. The page has no telephone number, no form and no other network. A browser test fails if the page shows a second address or a telephone link.
 
+The page shows the two links one time, in the sign. On a wide screen, the sign stays in view while the map scrolls. The first page had the links a second time, under the map. The owner took that copy away, because it said the same as the sign.
+
+## The business data
+
+The owner is self-employed. Section 435 of the Czech Civil Code demands that an entrepreneur gives these data on her website:
+
+- her name,
+- her identification number (IČO),
+- her registered office,
+- her entry in the register: for a self-employed person, the trade register.
+
+The foot of each page shows the four data in one sentence, in small quiet text. `BUSINESS` in `src/data/site.ts` holds the values. They come from the public register of the Czech Republic, <https://ares.gov.cz>. Copy them from there, and do not type them from memory.
+
+The registered office is a business address, and each person can read it in the public register. It is no home address and no contact address: the page does not ask a visitor to write there. The register also holds data that the law does not demand on a website, such as a date of birth. The site does not show them.
+
+If the owner becomes a payer of value added tax, add her tax number (DIČ) to the sentence.
+
 ## The two languages
 
 - English comes first, because most readers from other countries read it. The Czech text follows it and has the same structure.
@@ -97,7 +121,7 @@ The page gives two ways to reach the owner, and no more.
 
 ## The files for programs
 
-A program gets the same words as a person. `src/lib/agents.ts` writes `llms.txt`, the profile as Markdown and as JSON, and the structured data from the same lists as the page. One text is there for programs only: the summary at the start of `llms.txt`. Change it when the lead of the page changes.
+A program gets the same words as a person. `src/lib/agents.ts` writes `llms.txt`, the profile as Markdown and as JSON, and the structured data from the same lists as the page. The profile also gives the offer and the business data. One text is there for programs only: the summary at the start of `llms.txt`. Change it when the lead or the offer of the page changes.
 
 ## How to change the content
 

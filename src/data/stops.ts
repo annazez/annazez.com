@@ -56,7 +56,7 @@ export const stops = {
   lumi: { kind: 'project', start: '2025-10', lines: ['it', 'psychology', 'business'] },
   buddy: { kind: 'volunteering', start: '2025-09', lines: ['inclusion'] },
   psychology: { kind: 'study', start: '2025-09', end: '2028-06', lines: ['psychology'] },
-  assistance: { kind: 'work', start: '2025-09', end: '2026-03', lines: ['inclusion'] },
+  assistance: { kind: 'work', start: '2025-09', end: '2026-06', lines: ['inclusion'] },
   itnetwork: { kind: 'study', start: '2025-06', end: '2025-09', lines: ['it'] },
   amnesty: { kind: 'volunteering', start: '2025-05', lines: ['inclusion', 'communication'] },
   schoolMedia: { kind: 'work', start: '2023-11', end: '2025-06', lines: ['communication'] },

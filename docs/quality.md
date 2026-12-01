@@ -28,7 +28,7 @@ A few values are in the tests on purpose, because they are requirements. These a
 
 ## Unit tests
 
-Vitest runs the files in `tests/unit/`. The coverage limit for `src/lib` is 100 %: 133 statements and 78 branches on 1 December 2026.
+Vitest runs the files in `tests/unit/`. The coverage limit for `src/lib` is 100 %: 134 statements and 78 branches on 1 December 2026.
 
 The scripts of the pages need a browser, so the unit tests do not measure them. `pnpm run test:coverage` does that. It builds the site without minified scripts and runs the browser tests in the projects `chromium` and `phone-chromium`. Chromium tells which code ran, and `scripts/coverage.ts` adds the result up for each source file.
 
@@ -37,8 +37,8 @@ The limits are 90 % of the statements and 80 % of the branches. The measured fil
 | File | What it keeps |
 | --- | --- |
 | `time`, `map` | The state of a stop at a moment, the order of the map, and what each line does in each row |
-| `profile`, `texts` | The lines and the stops of each language; the two languages have the same texts; a stop is short |
-| `typeset` | A year stays on one line with the word before it; the Czech rules for short words |
+| `profile`, `texts` | The lines and the stops of each language; the business data; the two languages have the same texts; a stop is short |
+| `typeset` | A year stays on one line with the word before it; the parts of a number stay together; the Czech rules for short words |
 | `colours` | The contrast of each line with the paper; lines apart for each kind of colour sight |
 | `properties` | Rules for all inputs, not only for examples: fast-check tries many inputs to break each rule, and it shows the smallest input that breaks it |
 | `agents`, `tools` | The files and tools for AI agents |
@@ -51,7 +51,7 @@ Playwright runs the files in `tests/e2e/` in six projects: Chromium, Firefox and
 
 | File            | What it keeps                                                                              |
 | --------------- | ------------------------------------------------------------------------------------------ |
-| `map`           | The sign, the lines, the stops, one line, the address of a stop, the first screen          |
+| `map`           | The sign, the foot, the lines as switches, the lines and a stop in the address, the stops  |
 | `live`          | The state of each stop on the day of the reader, the marks, the page without its script    |
 | `navigation`    | The two languages, the keyboard, the focus ring                                            |
 | `missing`       | The page for an address without a page                                                     |
@@ -158,3 +158,8 @@ Each fault that a person or a scanner found has a gate now (AGENTS.md, rule 5 of
 | The check of the commit messages failed on the first push | The first repository of the project named its objects with SHA-256. The name that means "no commit" has 64 zeros there, and the workflow knew 40 zeros only | `ci.yml` takes a row of zeros of each length |
 | The pictures of a phone were different on the CI machine | A person drew the first pictures on a different machine | The workflow `pictures.yml` draws each picture on the CI machine |
 | Cloudflare did not build the first push | The first repository of the project named its objects with SHA-256, and the builder of Cloudflare fetches into a repository with SHA-1 names | The repository has SHA-1 names now. The check "Workers Builds" of each commit shows a build that fails, and `live.yml` fails when the live site is not the build of `main` |
+| A reader did not find the way back to the full map | The lines were radio buttons with a seventh choice, "All lines". Readers click the selected line again, and a radio button does not clear | Design rule 17: a line is a switch. `map.spec.ts` clicks each line two times, with and without the script |
+| The page read as a record of past work | The sign gave the contact, and no sentence said that the owner accepts new work | The offer in the sign; `map.spec.ts` |
+| The site of a self-employed person did not name her business | Czech law demands the name, the identification number, the registered office and the register | The foot; `map.spec.ts` and `profile.test.ts`, which also checks the last digit of the number |
+| The page for a missing address had two columns on a wide screen | The page took the two columns of the map, and its sentence went to the second column | `missing.spec.ts` measures the place of each part |
+| A thin line showed a gap between two rows | A screen with a part of a pixel for each unit rounds the edge of each row | A line reaches one pixel into the next row; `map.spec.ts` measures that pixel |

@@ -9,15 +9,16 @@
   padding-block-start: 0.5rem;
 }
 
+/* On a wide screen, the first words of the map are level with the name in the sign. */
 @media (--wide) {
   .map {
-    padding-block-start: 5rem;
+    padding-block-start: 6rem;
   }
 }
 
 .map__intro {
-  max-inline-size: 34rem;
-  padding-block-end: 1.75rem;
+  max-inline-size: 32rem;
+  padding-block-end: 1.5rem;
   color: var(--quiet);
   text-wrap: pretty;
 }
@@ -192,12 +193,13 @@
   background: var(--colour);
 }
 
+/* A line that goes on reaches a little into the next row, so no screen shows a gap between two rows. */
 .rail__line--through {
-  inset-block: 0;
+  inset-block: 0 -0.0625rem;
 }
 
 .rail__line--start {
-  inset-block: var(--mark-y) 0;
+  inset-block: var(--mark-y) -0.0625rem;
 }
 
 .rail__line--end {
@@ -242,7 +244,7 @@
 }
 
 .stop[data-state='running'][data-share] .rail__mark {
-  border-width: 0.09375rem;
+  border-width: 0.0625rem;
   background: conic-gradient(var(--ink) calc(var(--share) * 1turn), var(--paper) 0);
 }
 
@@ -251,10 +253,16 @@
 }
 
 /*
- * The lines. Each line starts at its own mark, next to its name. The mark is a radio button: it shows only that line.
+ * The lines. Each line starts at its own mark, next to its name.
+ * The mark is a checkbox, so a line is a switch: a click selects the line, and a second click clears it.
  */
 .line {
   min-block-size: 2.75rem;
+}
+
+/* A little room between the last line and the first stop. The lines pass through it. */
+.line:last-child {
+  padding-block-end: 0.5rem;
 }
 
 .line__label {
@@ -287,11 +295,21 @@
   appearance: none;
 }
 
-/* The line that the reader selected has a ring around its mark, a heavy name and its skills. */
+/* A selected line has a ring around its mark, a heavy name and its skills. */
 .line__pick:checked {
   box-shadow:
     0 0 0 0.125rem var(--paper),
-    0 0 0 0.3125rem var(--ink);
+    0 0 0 0.25rem var(--ink);
+}
+
+/* The focus ring goes around the name: the mark is too small to carry it. */
+.line__pick:focus-visible {
+  outline: none;
+}
+
+.line__label:has(.line__pick:focus-visible) .line__name {
+  outline: var(--focus) solid var(--ink);
+  outline-offset: var(--focus);
 }
 
 .line__name {
@@ -299,7 +317,13 @@
 }
 
 .line__pick:checked + .line__name {
-  font-weight: 800;
+  font-weight: 700;
+}
+
+/* While some lines are selected, each other line is quiet. */
+.map:has(.line__pick:checked) .line__pick:not(:checked) + .line__name {
+  color: var(--quiet);
+  font-weight: 400;
 }
 
 .line__skills {
@@ -318,38 +342,6 @@
   display: inline;
 }
 
-/*
- * The row of all lines: one mark over all lanes, as a station where each line stops.
- * It is the choice of the full map, and the script of the page writes the day of today next to it.
- */
-.line--all .line__pick {
-  inset-block-start: calc(var(--mark-y) - var(--mark) / 2);
-  inset-inline-start: calc((var(--pitch) - var(--mark)) / 2);
-  inline-size: calc(var(--rail) - var(--pitch) + var(--mark));
-  block-size: var(--mark);
-  border: var(--ring) solid var(--ink);
-  border-radius: var(--mark);
-  background: var(--paper);
-}
-
-.line--all .line__pick:checked {
-  background: var(--ink);
-  box-shadow: none;
-}
-
-.line--all .line__label::before {
-  content: none;
-}
-
-.line__today {
-  display: block;
-  color: var(--quiet);
-}
-
-.line__today:empty {
-  display: none;
-}
-
 /* The stops. A stop opens: its row then shows the full text. */
 .stop__summary {
   display: grid;
@@ -358,7 +350,7 @@
 }
 
 .stop__title {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .stop__meta {
@@ -379,12 +371,12 @@
   inline-size: 1.5rem;
   block-size: 1.5rem;
   background:
-    linear-gradient(var(--quiet), var(--quiet)) center / 0.75rem 0.125rem no-repeat,
-    linear-gradient(var(--quiet), var(--quiet)) center / 0.125rem 0.75rem no-repeat;
+    linear-gradient(var(--quiet), var(--quiet)) center / 0.6875rem 0.0625rem no-repeat,
+    linear-gradient(var(--quiet), var(--quiet)) center / 0.0625rem 0.6875rem no-repeat;
 }
 
 .stop__body[open] > .stop__summary::after {
-  background: linear-gradient(var(--quiet), var(--quiet)) center / 0.75rem 0.125rem no-repeat;
+  background: linear-gradient(var(--quiet), var(--quiet)) center / 0.6875rem 0.0625rem no-repeat;
 }
 
 .stop__more {
@@ -414,7 +406,7 @@
 .stop__link {
   display: inline-block;
   padding-block: 0.25rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* The name of a line in the text of a stop, with a mark in the colour of the line. */
@@ -425,36 +417,43 @@
 .tag::before {
   content: '';
   display: inline-block;
-  inline-size: 0.625rem;
-  block-size: 0.625rem;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
   margin-inline-end: 0.3125rem;
   border-radius: 50%;
   background: var(--colour);
 }
 
 /*
- * One line only. The reader selects a line, and the map shows the stops of that line.
- * The other lines go away, but the marks of a shared stop stay: they show where the line meets the others.
+ * The selected lines only. The reader selects one line or more, and the map shows the stops of those lines.
+ * A stop stays if one of its lines is selected. The other lines go away, but the marks of a shared stop stay:
+ * they show where a selected line meets the others.
  */
-.map:has(.pick--1:checked) .stop:not(.on--1),
-.map:has(.pick--2:checked) .stop:not(.on--2),
-.map:has(.pick--3:checked) .stop:not(.on--3),
-.map:has(.pick--4:checked) .stop:not(.on--4),
-.map:has(.pick--5:checked) .stop:not(.on--5),
-.map:has(.pick--6:checked) .stop:not(.on--6),
-.map:has(.pick--7:checked) .stop:not(.on--7),
-.map:has(.pick--8:checked) .stop:not(.on--8) {
+.map:has(.line__pick:checked)
+  .stop:not(
+    .map:has(.pick--1:checked) .on--1,
+    .map:has(.pick--2:checked) .on--2,
+    .map:has(.pick--3:checked) .on--3,
+    .map:has(.pick--4:checked) .on--4,
+    .map:has(.pick--5:checked) .on--5,
+    .map:has(.pick--6:checked) .on--6,
+    .map:has(.pick--7:checked) .on--7,
+    .map:has(.pick--8:checked) .on--8
+  ) {
   display: none;
 }
 
-.map:has(.pick--1:checked) .rail__line:not(.lane--1),
-.map:has(.pick--2:checked) .rail__line:not(.lane--2),
-.map:has(.pick--3:checked) .rail__line:not(.lane--3),
-.map:has(.pick--4:checked) .rail__line:not(.lane--4),
-.map:has(.pick--5:checked) .rail__line:not(.lane--5),
-.map:has(.pick--6:checked) .rail__line:not(.lane--6),
-.map:has(.pick--7:checked) .rail__line:not(.lane--7),
-.map:has(.pick--8:checked) .rail__line:not(.lane--8) {
+.map:has(.line__pick:checked)
+  .rail__line:not(
+    .map:has(.pick--1:checked) .lane--1,
+    .map:has(.pick--2:checked) .lane--2,
+    .map:has(.pick--3:checked) .lane--3,
+    .map:has(.pick--4:checked) .lane--4,
+    .map:has(.pick--5:checked) .lane--5,
+    .map:has(.pick--6:checked) .lane--6,
+    .map:has(.pick--7:checked) .lane--7,
+    .map:has(.pick--8:checked) .lane--8
+  ) {
   visibility: hidden;
 }
 
@@ -468,8 +467,10 @@
   }
 }
 
-/* The key of the marks, under the last stop. */
+/* The key of the marks, under the last stop. The text of each mark starts after the widest mark. */
 .key {
+  --key-mark: calc(var(--pitch) + var(--mark));
+
   display: grid;
   gap: 0.375rem;
   padding-block-start: 2rem;
@@ -478,12 +479,12 @@
 
 .key__item {
   position: relative;
-  padding-inline-start: 1.375rem;
+  padding-inline-start: calc(var(--key-mark) + 0.625rem);
 }
 
 .key__mark {
   position: absolute;
-  inset-block-start: 0.25rem;
+  inset-block-start: 0.3125rem;
   inset-inline-start: 0;
   inline-size: var(--mark);
   block-size: var(--mark);
@@ -497,11 +498,49 @@
 }
 
 .key__mark--share {
-  border-width: 0.09375rem;
+  border-width: 0.0625rem;
   background: conic-gradient(var(--ink) 0.4turn, var(--paper) 0);
+}
+
+/* Two marks with a link: a stop on two lines. The element is the link, and its two ends are the marks. */
+.key__mark--shared {
+  inline-size: var(--key-mark);
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(var(--ink), var(--ink)) center / calc(100% - var(--mark)) var(--line) no-repeat;
+}
+
+.key__mark--shared::before,
+.key__mark--shared::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inline-size: var(--mark);
+  block-size: var(--mark);
+  border: var(--ring) solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.key__mark--shared::before {
+  inset-inline-start: 0;
+}
+
+.key__mark--shared::after {
+  inset-inline-end: 0;
 }
 
 /* The mark with a share of time needs the script of the page. */
 .map:not(.is-live) .key__item--share {
+  display: none;
+}
+
+/* The day of the reader: the marks show the state on that day. The script of the page writes it. */
+.map__today {
+  padding-block-start: 0.75rem;
+  color: var(--quiet);
+}
+
+.map__today:empty {
   display: none;
 }

@@ -30,10 +30,7 @@ test.describe('pictures of the page', () => {
     test(`the lines (${name}) look like their reference picture`, async ({ page }) => {
       await openMap(page, { locale, scheme });
       await page.evaluate(() => document.fonts.ready);
-      // The number of the active stops changes with the content, so the picture covers that text.
-      await expect(page.locator('.lines')).toHaveScreenshot(`lines-${name}.png`, {
-        mask: [page.locator('[data-today]')],
-      });
+      await expect(page.locator('.lines')).toHaveScreenshot(`lines-${name}.png`);
     });
 
     test(`the end of the map (${name}) looks like its reference picture`, async ({ page }) => {
@@ -52,9 +49,11 @@ test.describe('pictures of the page', () => {
         bottom: document.documentElement.scrollHeight,
       }));
       const top = (first?.y ?? 0) + scroll;
+      // The number of the active stops changes with the content, so the picture covers that text.
       await expect(page).toHaveScreenshot(`end-${name}.png`, {
         fullPage: true,
         clip: { x: column?.x ?? 0, y: top, width: column?.width ?? 0, height: bottom - top },
+        mask: [page.locator('[data-today]')],
       });
     });
   }

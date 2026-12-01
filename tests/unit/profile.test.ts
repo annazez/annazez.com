@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest';
 
 import { lines } from '../../src/data/lines.ts';
+import { BUSINESS, NAME } from '../../src/data/site.ts';
 import { stops, type StopId } from '../../src/data/stops.ts';
 import { dictionaries } from '../../src/i18n/index.ts';
 import { locales } from '../../src/i18n/locales.ts';
-import { hostOf, profile } from '../../src/lib/profile.ts';
+import { businessText, hostOf, profile } from '../../src/lib/profile.ts';
 import { startOf, yearOf } from '../../src/lib/time.ts';
 import { typeset } from '../../src/lib/typeset.ts';
 
@@ -103,6 +104,31 @@ describe('the data of the map', () => {
 
   test('the name of a stop can be the id of an element and a name in a tool', () => {
     for (const id of ids) expect(id).toMatch(/^[a-z][A-Za-z0-9]*$/);
+  });
+});
+
+describe.each(locales)('the business data of the owner (%s)', (locale) => {
+  const text = businessText(locale);
+
+  test('one text gives her name, her identification number, her registered office and her register', () => {
+    expect(text.startsWith(`${NAME}, `)).toBe(true);
+    for (const fact of Object.values(BUSINESS)) expect(text.replaceAll(NBSP, ' '), fact).toContain(fact);
+    expect(text).not.toContain('%');
+    expect(text.endsWith('.')).toBe(true);
+  });
+
+  test('the number stays with its name, and the parts of the post code stay together', () => {
+    expect(text).toContain(`${NBSP}${BUSINESS.id}`);
+    expect(text).toContain(`702${NBSP}00`);
+  });
+
+  test('the data are the data of a self-employed person in the Czech register', () => {
+    // The identification number has eight digits, and its last digit checks the first seven.
+    const digits = Array.from(BUSINESS.id, Number);
+    expect(digits).toHaveLength(8);
+    const sum = digits.slice(0, 7).reduce((total, digit, index) => total + digit * (8 - index), 0);
+    expect((11 - (sum % 11)) % 10).toBe(digits[7]);
+    expect(BUSINESS.office).toMatch(/\d{3} \d{2} Ostrava$/);
   });
 });
 

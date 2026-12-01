@@ -1,19 +1,30 @@
-/* The sign: the name, one sentence about the owner, and the two ways to reach her (see contact.css). */
+/* The sign: the name, one sentence about the owner, her offer, and the two ways to reach her (see contact.css). */
 
 .sign {
   display: grid;
   gap: 1.25rem;
   justify-items: start;
-  padding-block: 2.5rem 2.25rem;
+  padding-block: 2.5rem;
 }
 
-.sign__lead {
+.sign__lead,
+.sign__offer {
   max-inline-size: 24rem;
   text-wrap: pretty;
 }
 
-.sign__more {
-  color: var(--quiet);
+/* The two short sentences of the offer get lines of the same length, so no line has two words only. */
+.sign__offer {
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+/* The offer and the two ways to answer it are one group. */
+.sign__reach {
+  display: grid;
+  gap: 0.875rem;
+  justify-items: start;
+  padding-block-start: 0.25rem;
 }
 
 /* The link to the other language, in the corner of the page above the name. */
@@ -25,7 +36,7 @@
 .sign__language {
   display: inline-block;
   padding: 0.625rem 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 @media (--wide) {
@@ -33,11 +44,11 @@
     position: sticky;
     inset-block-start: 0;
     gap: 1.5rem;
-    padding-block: 4.5rem 2rem;
+    padding-block: 5rem 2rem;
   }
 
   .sign__languages {
     justify-self: start;
-    margin-block: -2.5rem -0.5rem;
+    margin-block: -2.75rem -0.5rem;
   }
 }

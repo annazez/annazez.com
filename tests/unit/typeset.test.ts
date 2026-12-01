@@ -14,6 +14,17 @@ describe('typography rules', () => {
     expect(shown(typeset('od roku 2026', 'cs'))).toBe('od roku_2026');
   });
 
+  // The number of a house has four digits here, so it stays with its street as a year stays with its word.
+  test('the groups of a number stay together, and an abbreviation stays with its number, in each language', () => {
+    expect(shown(typeset('702 00 Ostrava, Czech Republic', 'en'))).toBe('702_00 Ostrava, Czech Republic');
+    expect(shown(typeset('business ID (IČO) 29810141, registered office', 'en'))).toBe(
+      'business ID (IČO)_29810141, registered office',
+    );
+    expect(shown(typeset('IČO 29810141, sídlo Sokolská třída 1263/24, 702 00 Ostrava', 'cs'))).toBe(
+      'IČO_29810141, sídlo Sokolská třída_1263/24, 702_00_Ostrava',
+    );
+  });
+
   test('English: other numbers and words keep their ordinary spaces', () => {
     const text = 'A course of 208 hours for a team of three.';
     expect(typeset(text, 'en')).toBe(text);

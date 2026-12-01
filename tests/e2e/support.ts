@@ -50,6 +50,7 @@ export {
   LINES,
   off,
   on,
+  onAny,
   partOf,
   plain,
   SAMPLE,
@@ -94,8 +95,13 @@ export async function openMap(
 export const map = (page: Page): Locator => page.locator('[data-map]');
 export const stops = (page: Page): Locator => page.locator('[data-stop]');
 export const stop = (page: Page, name: string): Locator => page.locator(`[data-stop="${name}"]`);
-/** The mark that selects a line, or the mark of all lines. */
+/** The mark that selects a line: a checkbox. */
 export const pick = (page: Page, line: string): Locator => page.locator(`.line__pick[value="${line}"]`);
+/** The names of the stops that the reader sees, in the order of the page. */
+export const shown = (page: Page): Promise<(string | undefined)[]> =>
+  stops(page)
+    .filter({ visible: true })
+    .evaluateAll((rows) => rows.map((row) => (row as HTMLElement).dataset.stop));
 
 /** Collects everything that must not happen on a healthy page. */
 export function watchPage(page: Page): { problems: string[] } {

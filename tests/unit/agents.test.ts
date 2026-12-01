@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { EMAIL, LINKEDIN, NAME, REPOSITORY, SITE } from '../../src/data/site.ts';
+import { BUSINESS, EMAIL, LINKEDIN, NAME, REPOSITORY, SITE } from '../../src/data/site.ts';
 import { dictionaries } from '../../src/i18n/index.ts';
 import { locales } from '../../src/i18n/locales.ts';
 import {
@@ -15,7 +15,7 @@ import {
   profileMd,
   profileText,
 } from '../../src/lib/agents.ts';
-import { profile } from '../../src/lib/profile.ts';
+import { businessText, profile } from '../../src/lib/profile.ts';
 
 /** Paths of the site that exist after a build. */
 const BUILT = ['/', '/cs/', '/profile.md', '/cs/profile.md', '/profile.json', '/cs/profile.json', '/llms.txt'];
@@ -74,14 +74,20 @@ describe.each(locales)('the profile as Markdown (%s)', (locale) => {
   const t = dictionaries[locale];
   const { lines, stops } = profile(locale);
 
-  test('it starts with the name, the lead and the two ways to reach the owner', () => {
-    const [title, , lead] = text.split('\n');
+  test('it starts with the name, the lead, the offer and the two ways to reach the owner', () => {
+    const [title, , lead, , offer] = text.split('\n');
     expect(title).toBe(`# ${NAME}`);
     expect(lead).toBe(`> ${t.sign.lead}`);
+    expect(offer).toBe(t.sign.offer);
     expect(text.match(/^# /gm)).toHaveLength(1);
     expect(text).toContain(`- LinkedIn: ${LINKEDIN}`);
     expect(text).toContain(`- E-mail: ${EMAIL}`);
-    expect(text).toContain(`- ${t.sign.languages}`);
+  });
+
+  test('it gives the business data of the owner in one line, as the foot of the page does', () => {
+    const line = text.split('\n').find((item) => item.includes(BUSINESS.id)) ?? '';
+    expect(line).toBe(`- ${businessText(locale).replaceAll('\u00a0', ' ')}`);
+    for (const fact of [NAME, ...Object.values(BUSINESS)]) expect(line).toContain(fact);
   });
 
   test('it has one section for the lines and one for the stops', () => {
@@ -143,15 +149,20 @@ describe.each(locales)('the profile as JSON (%s)', (locale) => {
   const t = dictionaries[locale];
   const { lines, stops } = profile(locale);
 
-  test('it gives the name, the lead, the two ways to reach the owner and the address of the page', () => {
+  test('it gives the name, the lead, the offer, the two ways to reach the owner and the address of the page', () => {
     expect(data).toMatchObject({
       name: NAME,
       about: t.sign.lead,
-      languages: t.sign.languages,
+      offer: t.sign.offer,
       linkedin: LINKEDIN,
       email: EMAIL,
       page: `${SITE}${locale === 'cs' ? '/cs/' : '/'}`,
     });
+  });
+
+  test('it gives the business data of the owner as the public register has them', () => {
+    expect(data.business).toEqual({ ...BUSINESS });
+    expect(data.business.id).toMatch(/^\d{8}$/);
   });
 
   test('it has each line with its name, its skills and the number of its stops', () => {
@@ -255,9 +266,10 @@ describe.each(locales)('structured data of the page (%s)', (locale) => {
       url: `${SITE}/`,
       email: `mailto:${EMAIL}`,
       sameAs: [LINKEDIN],
-      knowsLanguage: ['cs', 'en', 'de'],
     });
     expect(person.description).toBe(dictionaries[locale].sign.lead);
+    // The page names no language that the owner speaks, so the structured data names none.
+    expect(person).not.toHaveProperty('knowsLanguage');
   });
 
   test('the person knows each skill of the lines, one time each', () => {

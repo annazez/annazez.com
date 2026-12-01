@@ -1,13 +1,15 @@
 /**
  * The content of the map in one language: the lines and the stops, with their words and in their order.
  * The page, the files for programs and the structured data all read this one list.
+ * The business data of the owner are here too: the foot of the page and the files for programs show them.
  */
 import { lines, type LineId } from '../data/lines.ts';
+import { BUSINESS, NAME } from '../data/site.ts';
 import { stops, type Kind, type Moment, type StopFacts, type StopId } from '../data/stops.ts';
 import { useDictionary } from '../i18n/index.ts';
 import type { Locale } from '../i18n/locales.ts';
 import { newestFirst, years } from './time.ts';
-import { typeset } from './typeset.ts';
+import { insert, typeset } from './typeset.ts';
 
 export interface LineView {
   id: LineId;
@@ -65,6 +67,14 @@ export function profile(locale: Locale): Profile {
         };
       }),
   };
+}
+
+/**
+ * The business data of the owner as one text in one language: her name, her identification number,
+ * her registered office and her entry in the trade register.
+ */
+export function businessText(locale: Locale): string {
+  return typeset(insert(useDictionary(locale).foot.business, { name: NAME, ...BUSINESS }), locale);
 }
 
 /** The host of an address without `www.`: the short text of a link, for example `runshift.cz`. */
