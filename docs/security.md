@@ -41,7 +41,7 @@ Data crosses a boundary at each row of this table. The site does not trust what 
 | A browser and the files | A request for an address | Cloudflare gives a file or the page for a missing address, with the answer 404. No code of the project reads the request |
 | A page and its address | The name of a stop after `#` | The script compares the name with the names of the stops of the page. It opens a stop only if the names are the same (`src/scripts/target.ts`, `map.spec.ts`) |
 | A page and its address | The names of lines after `?line=` | The script compares each name with the lines of the page. It selects a line only if the names are the same. It makes no selector and no HTML from a name, and it writes only the names of real lines back to the address (`src/scripts/lines.ts`, `map.spec.ts`) |
-| A page and the clock of the reader | The time of the device | The script uses it for the state of each stop and for one date. A wrong clock gives a wrong state on that device only |
+| A page and the clock of the reader | The time of the device | The script uses it for the state of each stop. A wrong clock gives a wrong state on that device only |
 | A page and an agent of the browser (WebMCP) | The input of a tool | A tool accepts a name from its list only. One tool selects a line, and the other tools only read (`src/lib/tools.ts`, `tools.test.ts`) |
 | A contributor and the repository | A pull request | The workflows hold no secret, and each job has only the permissions that it needs. The owner approves each change of the files in `CODEOWNERS` |
 | Other people's code and the build | The packages and the GitHub actions | A lockfile with a hash for each package, a full commit hash for each action, a review of each new package, and OSV-Scanner (`security.yml`) |

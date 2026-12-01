@@ -126,7 +126,7 @@ The mark of a stop shows its state on the day of the reader.
 | A full circle             | Finished                                                         |
 | A ring with a dotted edge | Planned: the first month of the stop is in the future            |
 
-The key under the map explains the first three marks and the link of a shared stop. Under the key, the page writes the day of the reader and the number of the active stops. A screen reader hears the state as a word after the years of the stop.
+The key under the map explains the first three marks and the link of a shared stop. The map ends with the key: the page writes no date and no number of stops. A screen reader hears the state as a word after the years of the stop.
 
 ## Motion
 

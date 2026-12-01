@@ -44,7 +44,6 @@ export const en = {
     title: 'The map of my work',
     intro: 'Each line is one field of my work. Select a line to see only its stops and my skills in that field.',
     pick: 'Show only these lines',
-    today: 'Today, %date. Active stops: %running of %total.',
     since: 'since %year',
     lines: 'Lines',
     stops: 'Stops',

@@ -57,9 +57,7 @@ export {
   shareOf,
   stateOf,
   STOPS,
-  tally,
   texts,
-  TODAY_TEXT,
   withCommas,
 } from '../content.ts';
 export type { LineId, StopView } from '../content.ts';

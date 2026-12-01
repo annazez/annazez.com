@@ -58,12 +58,12 @@ describe('typography rules', () => {
 describe('values in a text', () => {
   test('each %name takes the value of that name', () => {
     expect(
-      insert('Today, %date. Active stops: %running of %total.', {
-        date: '1 December 2026',
-        running: '11',
-        total: '22',
+      insert('%name, IČO %id, sídlo %office.', {
+        name: 'Anna Zezulka',
+        id: '29810141',
+        office: 'Ostrava',
       }),
-    ).toBe('Today, 1 December 2026. Active stops: 11 of 22.');
+    ).toBe('Anna Zezulka, IČO 29810141, sídlo Ostrava.');
     expect(insert('%year–%year', { year: '2026' })).toBe('2026–2026');
   });
 

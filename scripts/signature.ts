@@ -13,8 +13,8 @@ export const NOT_IN_PICTURE = {
   controls: '.sign__languages',
   /** The texts and the marks of the stops: the picture shows the lines only, so a new stop needs no new picture. */
   stops: '.stops .stop__body, .stops .rail__mark, .stops .rail__link',
-  /** The skills of a line show only after a click. The script of the page writes the day. */
-  quiet: '.line__skills, [data-today]',
+  /** The skills of a line show only after a click. */
+  quiet: '.line__skills',
 } as const;
 
 /**
