@@ -124,7 +124,11 @@ test.describe('design rules', () => {
       width: element.scrollWidth,
       parent: element.parentElement?.clientWidth ?? 0,
     }));
-    expect(size).toBeGreaterThanOrEqual(isPhone(info) ? 40 : 60);
+    const lead = await page
+      .locator('.sign__lead')
+      .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+    // The name is two times the size of the lead at least, on each screen: no other text comes near it.
+    expect(size).toBeGreaterThanOrEqual(2 * lead);
     expect(width).toBeLessThanOrEqual(parent);
     // On a phone, the name is one line.
     if (isPhone(info)) expect((await name.boundingBox())?.height).toBeLessThan(size * 1.2);
