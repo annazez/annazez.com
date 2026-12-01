@@ -1,0 +1,43 @@
+/* The sign: the name, one sentence about the owner, and the two ways to reach her (see contact.css). */
+
+.sign {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  padding-block: 2.5rem 2.25rem;
+}
+
+.sign__lead {
+  max-inline-size: 24rem;
+  text-wrap: pretty;
+}
+
+.sign__more {
+  color: var(--quiet);
+}
+
+/* The link to the other language, in the corner of the page above the name. */
+.sign__languages {
+  justify-self: end;
+  margin-block: -1.5rem -1rem;
+}
+
+.sign__language {
+  display: inline-block;
+  padding: 0.625rem 0;
+  font-weight: 700;
+}
+
+@media (--wide) {
+  .sign {
+    position: sticky;
+    inset-block-start: 0;
+    gap: 1.5rem;
+    padding-block: 4.5rem 2rem;
+  }
+
+  .sign__languages {
+    justify-self: start;
+    margin-block: -2.5rem -0.5rem;
+  }
+}

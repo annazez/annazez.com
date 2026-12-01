@@ -1,0 +1,33 @@
+---
+/** The one page of the site: the sign, the map and the foot. */
+import '../styles/global.css';
+import Contact from './Contact.astro';
+import Map from './Map.astro';
+import Sign from './Sign.astro';
+import { REPOSITORY } from '../data/site.ts';
+import { useDictionary } from '../i18n/index.ts';
+import { toLocale } from '../i18n/locales.ts';
+
+const { sign, foot } = useDictionary(toLocale(Astro.currentLocale));
+---
+
+<a class="skip t-small" href="#map">
+  {sign.skip}
+</a>
+<div class="page">
+  <Sign />
+  <Map />
+  <footer class="foot">
+    {/* A reader at the end of the map gets the two ways to reach the owner again. */}
+    <div class="foot__more">
+      <p class="t-lead">{foot.more}</p>
+      <Contact />
+    </div>
+    <div class="foot__notes t-small">
+      <p>{foot.privacy}</p>
+      <p>
+        <a href={REPOSITORY}>{foot.source}</a>
+      </p>
+    </div>
+  </footer>
+</div>

@@ -1,0 +1,21 @@
+---
+/**
+ * The two ways to reach the owner: her LinkedIn profile and her one e-mail address.
+ * The sign has them, and the foot has them again for a reader at the end of the map.
+ */
+import '../styles/global.css';
+import { EMAIL, LINKEDIN } from '../data/site.ts';
+import { useDictionary } from '../i18n/index.ts';
+import { toLocale } from '../i18n/locales.ts';
+
+const { contact: t } = useDictionary(toLocale(Astro.currentLocale));
+---
+
+<p class="contact t-body">
+  <a class="contact__linkedin button" href={LINKEDIN} rel="me">
+    {t.linkedin}
+  </a>
+  <a class="contact__email" href={`mailto:${EMAIL}`}>
+    {EMAIL}
+  </a>
+</p>

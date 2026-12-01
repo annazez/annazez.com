@@ -1,0 +1,88 @@
+---
+/**
+ * Page shell: metadata and fonts. The content of the page brings its own styles.
+ * path: the path of the page without the language prefix, for example `/`.
+ * data: what the page is, in the words of schema.org (JSON-LD), for search engines and AI agents.
+ * markdown: the address of the same content as Markdown, if the page has one.
+ * listed: false for a page that a search engine must not list, such as the page for an address without a page.
+ */
+import { Font, fontData } from 'astro:assets';
+
+import { NAME, SHARE } from '../data/site.ts';
+import { defaultLocale, languageTag, localePath, locales, type Locale } from '../i18n/locales.ts';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  path: string;
+  data?: object;
+  markdown?: string;
+  listed?: boolean;
+}
+
+const { locale, title, description, path, data, markdown, listed = true } = Astro.props;
+const address = (target: Locale): string => new URL(localePath(target, path), Astro.site).href;
+// What an app shows for a link to the page (Open Graph): the title, the description and a picture of the page.
+const picture = new URL(SHARE.path(locale), Astro.site).href;
+const territory = (code: Locale): string => languageTag[code].replace('-', '_');
+// The font has two files: basic Latin, and Latin Extended with the Czech letters. A page loads the first file at once.
+// A Czech page needs the second file for its first words. An English page needs it for one word, and it can wait.
+const files = (fontData['--font-atkinson'] ?? []).map(({ src }) => src[0]?.url ?? '');
+const preloads = files.slice(0, locale === 'cs' ? 2 : 1).filter(Boolean);
+// The data is text in a script element. `<` as an escape keeps a text of the site from ending that element.
+const structuredData = data && JSON.stringify(data).replaceAll('<', '\\u003c');
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    {!listed && <meta name="robots" content="noindex" />}
+    {listed && (
+      <>
+        <link rel="canonical" href={address(locale)} />
+        <meta property="og:type" content="profile" />
+        <meta property="og:site_name" content={NAME} />
+        <meta property="og:url" content={address(locale)} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:locale" content={territory(locale)} />
+        {locales
+          .filter((code) => code !== locale)
+          .map((code) => (
+            <meta property="og:locale:alternate" content={territory(code)} />
+          ))}
+        <meta property="og:image" content={picture} />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content={String(SHARE.width)} />
+        <meta property="og:image:height" content={String(SHARE.height)} />
+        <meta property="og:image:alt" content={title} />
+        <meta name="twitter:card" content="summary_large_image" />
+        {locales.map((code) => (
+          <link rel="alternate" hreflang={code} href={address(code)} />
+        ))}
+        <link rel="alternate" hreflang="x-default" href={address(defaultLocale)} />
+      </>
+    )}
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
+    {/* The catalogue of what the site gives to AI agents (Agentic Resource Discovery). */}
+    <link rel="ard" href="/.well-known/ard.json" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {structuredData && <script type="application/ld+json" is:inline set:html={structuredData} />}
+    <Font cssVariable="--font-atkinson" />
+    {preloads.map((url) => (
+      <link rel="preload" href={url} as="font" type="font/woff2" crossorigin />
+    ))}
+    <slot name="head" />
+  </head>
+
+  <body>
+    <slot />
+  </body>
+</html>

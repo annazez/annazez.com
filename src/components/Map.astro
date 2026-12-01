@@ -1,0 +1,147 @@
+---
+/**
+ * The map: the lines, the stops and the key of the marks.
+ * `src/data/lines.ts` and `src/data/stops.ts` hold the facts, and the dictionaries hold the words.
+ * To add a stop, add it in those two places: the map finds its row and draws its rail.
+ */
+import '../styles/global.css';
+import Rail from './Rail.astro';
+import { lines as lanes, type LineId } from '../data/lines.ts';
+import { useDictionary } from '../i18n/index.ts';
+import { toLocale } from '../i18n/locales.ts';
+import { passRow, startRows, stopRows } from '../lib/map.ts';
+import { need } from '../lib/need.ts';
+import { hostOf, profile } from '../lib/profile.ts';
+import { ALL_LINES } from '../lib/tools.ts';
+
+const locale = toLocale(Astro.currentLocale);
+const { map: t } = useDictionary(locale);
+const { lines, stops } = profile(locale);
+
+const laneOf = (line: LineId): number => lanes.indexOf(line) + 1;
+const starts = startRows(lanes);
+const rows = stopRows(lanes, stops);
+/** A list as text: each item but the last has a comma. */
+const withCommas = (items: readonly string[]): string[] =>
+  items.map((item, index) => (index < items.length - 1 ? `${item},` : item));
+---
+
+<main
+  class:list={['map', `lanes--${lanes.length}`]}
+  id="map"
+  data-map
+  data-running={t.state.running}
+  data-done={t.state.done}
+  data-planned={t.state.planned}
+>
+  <h2 class="sr-only">{t.title}</h2>
+  <p class="map__intro t-body">{t.intro}</p>
+
+  <fieldset class="lines">
+    <legend class="sr-only">{t.pick}</legend>
+    <ul>
+      {lines.map(({ id, name, skills }, index) => (
+        <li class:list={['line', 'row', `line--${id}`, `lane--${index + 1}`]} data-line={id}>
+          <Rail row={need(starts[index], `The first row of the line "${id}"`)} />
+          <label class="line__label t-body">
+            <input class:list={['line__pick', `pick--${index + 1}`]} type="radio" name="line" value={id} />
+            <span class="line__name">{name}</span>
+          </label>
+          <ul class="line__skills skills t-small" aria-label={t.skills}>
+            {withCommas(skills).map((skill) => (
+              <li>{skill} </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+      <li class="line line--all row">
+        <Rail row={passRow(lanes)} />
+        <label class="line__label t-body">
+          <input class="line__pick" type="radio" name="line" value={ALL_LINES} checked />
+          <span class="line__name">{t.all}</span>
+          <span class="line__today t-small" data-today data-template={t.today}></span>
+        </label>
+      </li>
+    </ul>
+  </fieldset>
+
+  <ol class="stops" aria-label={t.stops}>
+    {stops.map((stop, index) => (
+      <li
+        class:list={['stop', 'row', ...stop.lines.map((line) => `on--${laneOf(line)}`), !stop.end && 'stop--open']}
+        id={stop.id}
+        data-stop={stop.id}
+        data-start={stop.start}
+        data-end={stop.end}
+      >
+        <Rail row={need(rows[index], `The row of the stop "${stop.id}"`)} />
+        <details class="stop__body">
+          <summary class="stop__summary">
+            <span class="stop__title t-body">{stop.title}</span>
+            <span class="stop__meta t-small">
+              <span class="stop__place">{stop.place}</span>, <span class="stop__years">{stop.years}</span>
+              <span class="sr-only" data-state-text />
+              <span class="sr-only">
+                . {t.lines}: {stop.lineNames.join(', ')}.
+              </span>
+            </span>
+          </summary>
+          <div class="stop__more">
+            <p class="stop__kind t-small">{stop.kindName}</p>
+            <p class="stop__text t-body">{stop.text}</p>
+            <dl class="stop__facts t-small">
+              <div>
+                <dt>{t.lines}:</dt>{' '}
+                <dd class="stop__lines">
+                  {withCommas(stop.lineNames).map((name, at) => (
+                    <>
+                      <span class:list={['tag', `line--${stop.lines[at]}`]} data-line={stop.lines[at]}>
+                        {name}
+                      </span>{' '}
+                    </>
+                  ))}
+                </dd>
+              </div>
+              {stop.skills.length > 0 && (
+                <div>
+                  <dt>{t.skills}:</dt>{' '}
+                  <dd>
+                    <ul class="stop__skills skills">
+                      {withCommas(stop.skills).map((skill) => (
+                        <li>{skill} </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )}
+            </dl>
+            {stop.link && (
+              <a class="stop__link t-small" href={stop.link}>
+                {hostOf(stop.link)}
+              </a>
+            )}
+          </div>
+        </details>
+      </li>
+    ))}
+  </ol>
+
+  <ul class="key t-small" aria-label={t.key.title}>
+    <li class="key__item">
+      <i class="key__mark key__mark--running" aria-hidden="true"></i>
+      {t.key.running}
+    </li>
+    <li class="key__item key__item--share">
+      <i class="key__mark key__mark--share" aria-hidden="true"></i>
+      {t.key.share}
+    </li>
+    <li class="key__item">
+      <i class="key__mark" aria-hidden="true"></i>
+      {t.key.done}
+    </li>
+  </ul>
+</main>
+
+<script>
+  import '../scripts/main.ts';
+</script>

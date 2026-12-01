@@ -1,0 +1,53 @@
+/*
+ * The print form: black on white, one column, each stop open.
+ * The script of the page opens the stops before the browser prints (see src/scripts/print.ts).
+ */
+@media print {
+  :root {
+    --paper: var(--white);
+    --ink: var(--black);
+    --quiet: var(--grey);
+    --line-inclusion: var(--teal);
+    --line-communication: var(--raspberry);
+    --line-ecology: var(--green);
+    --line-it: var(--blue);
+    --line-psychology: var(--rust);
+    --line-business: var(--violet);
+  }
+
+  .page {
+    display: block;
+    padding: 0;
+  }
+
+  .sign {
+    position: static;
+    padding-block: 0 1.5rem;
+  }
+
+  .map {
+    padding-block-start: 0;
+  }
+
+  /* The parts that only a screen can use. */
+  .skip,
+  .sign__language,
+  .map__intro,
+  .stop__summary::after {
+    display: none;
+  }
+
+  /* A browser prints no background unless the reader asks for it. The lines and the marks are the content. */
+  .rail,
+  .line__pick,
+  .line__label::before,
+  .tag::before,
+  .key__mark,
+  .button {
+    print-color-adjust: exact;
+  }
+
+  .stop {
+    break-inside: avoid;
+  }
+}

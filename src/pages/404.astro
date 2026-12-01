@@ -1,0 +1,11 @@
+---
+import Missing from '../components/Missing.astro';
+import { useDictionary } from '../i18n/index.ts';
+import Base from '../layouts/Base.astro';
+
+const { missing } = useDictionary('en');
+---
+
+<Base locale="en" title={missing.title} description={missing.text} path="/404.html" listed={false}>
+  <Missing />
+</Base>

@@ -1,0 +1,75 @@
+/*
+ * Design tokens: the only place for colours, the font and the sizes of the rail.
+ * The page is black and white. The lines of the map are the only colours. Do not add colours.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Paper and ink */
+  --white: #fff;
+  --black: #000;
+  --grey: #5c5c5c; /* quiet text on white, 6.8:1 */
+  --silver: #a6a6a6; /* quiet text on black, 8.6:1 */
+
+  /*
+   * The lines on white paper. Each colour has a contrast of 3:1 at least.
+   * Two lines in neighbour lanes stay apart for a reader who does not see red or green.
+   * A unit test keeps these two rules: tests/unit/colours.test.ts.
+   */
+  --teal: #04a3aa;
+  --raspberry: #bf1172;
+  --green: #38a017;
+  --blue: #1e40f9;
+  --rust: #a64f1d;
+  --violet: #982ac7;
+
+  /* The same lines on black paper. */
+  --teal-night: #1da8b8;
+  --raspberry-night: #e72276;
+  --green-night: #3bb212;
+  --blue-night: #3370c7;
+  --rust-night: #bf5818;
+  --violet-night: #bd1efa;
+
+  /* Roles: a style uses a role, never a colour. */
+  --paper: var(--white);
+  --ink: var(--black);
+  --quiet: var(--grey);
+  --line-inclusion: var(--teal);
+  --line-communication: var(--raspberry);
+  --line-ecology: var(--green);
+  --line-it: var(--blue);
+  --line-psychology: var(--rust);
+  --line-business: var(--violet);
+
+  /* Type: Atkinson Hyperlegible Next, a typeface made for easy reading. Two files: basic Latin, and Latin Extended. */
+  --font: var(--font-atkinson), system-ui, sans-serif;
+
+  /* The rail: the lanes of the lines at the left side of each row of the map. */
+  --pitch: 1rem; /* from the centre of one lane to the centre of the next lane */
+  --line: 0.25rem; /* width of a line */
+  --mark: 0.875rem; /* a stop */
+  --pick: 1rem; /* the mark at the start of a line: it selects the line */
+  --ring: 0.1875rem; /* the edge of a mark of a stop that goes on */
+  --gap: 0.875rem; /* between the rail and the text */
+  --row-pad: 0.625rem; /* above and below the text of a row */
+  --mark-y: calc(var(--row-pad) + 0.75rem); /* from the top of a row to the centre of its mark */
+
+  /* Focus */
+  --focus: 0.1875rem;
+}
+
+@media (--dark) {
+  :root {
+    --paper: var(--black);
+    --ink: var(--white);
+    --quiet: var(--silver);
+    --line-inclusion: var(--teal-night);
+    --line-communication: var(--raspberry-night);
+    --line-ecology: var(--green-night);
+    --line-it: var(--blue-night);
+    --line-psychology: var(--rust-night);
+    --line-business: var(--violet-night);
+  }
+}

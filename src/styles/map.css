@@ -1,0 +1,507 @@
+/*
+ * The map: the lines, the stops and the key of the marks.
+ * Each row has a rail at its left side. The rail draws what each line does in the row: `src/lib/map.ts` says what.
+ */
+
+.map {
+  --rail: calc(var(--lanes) * var(--pitch));
+
+  padding-block-start: 0.5rem;
+}
+
+@media (--wide) {
+  .map {
+    padding-block-start: 5rem;
+  }
+}
+
+.map__intro {
+  max-inline-size: 34rem;
+  padding-block-end: 1.75rem;
+  color: var(--quiet);
+  text-wrap: pretty;
+}
+
+/* The number of lanes, and the lane of an element. The map has eight lanes at most. */
+.lanes--1 {
+  --lanes: 1;
+}
+
+.lanes--2 {
+  --lanes: 2;
+}
+
+.lanes--3 {
+  --lanes: 3;
+}
+
+.lanes--4 {
+  --lanes: 4;
+}
+
+.lanes--5 {
+  --lanes: 5;
+}
+
+.lanes--6 {
+  --lanes: 6;
+}
+
+.lanes--7 {
+  --lanes: 7;
+}
+
+.lanes--8 {
+  --lanes: 8;
+}
+
+.lane--1 {
+  --lane: 0;
+}
+
+.lane--2 {
+  --lane: 1;
+}
+
+.lane--3 {
+  --lane: 2;
+}
+
+.lane--4 {
+  --lane: 3;
+}
+
+.lane--5 {
+  --lane: 4;
+}
+
+.lane--6 {
+  --lane: 5;
+}
+
+.lane--7 {
+  --lane: 6;
+}
+
+.lane--8 {
+  --lane: 7;
+}
+
+/* The lane where the link of a shared stop starts, and the lane where it ends. */
+.from--1 {
+  --from: 0;
+}
+
+.from--2 {
+  --from: 1;
+}
+
+.from--3 {
+  --from: 2;
+}
+
+.from--4 {
+  --from: 3;
+}
+
+.from--5 {
+  --from: 4;
+}
+
+.from--6 {
+  --from: 5;
+}
+
+.from--7 {
+  --from: 6;
+}
+
+.to--2 {
+  --to: 1;
+}
+
+.to--3 {
+  --to: 2;
+}
+
+.to--4 {
+  --to: 3;
+}
+
+.to--5 {
+  --to: 4;
+}
+
+.to--6 {
+  --to: 5;
+}
+
+.to--7 {
+  --to: 6;
+}
+
+.to--8 {
+  --to: 7;
+}
+
+/* The colour of a line. */
+.line--inclusion {
+  --colour: var(--line-inclusion);
+}
+
+.line--communication {
+  --colour: var(--line-communication);
+}
+
+.line--ecology {
+  --colour: var(--line-ecology);
+}
+
+.line--it {
+  --colour: var(--line-it);
+}
+
+.line--psychology {
+  --colour: var(--line-psychology);
+}
+
+.line--business {
+  --colour: var(--line-business);
+}
+
+/* A row: its text starts after the rail. A row is not wider than a line of text that reads well. */
+.row {
+  position: relative;
+  max-inline-size: 38rem;
+  padding-inline-start: calc(var(--rail) + var(--gap));
+}
+
+/* The rail of a row. It is a drawing: a click goes through it to the row. */
+.rail {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: var(--rail);
+  pointer-events: none;
+}
+
+.rail__line {
+  position: absolute;
+  inset-inline-start: calc(var(--lane) * var(--pitch) + (var(--pitch) - var(--line)) / 2);
+  inline-size: var(--line);
+  background: var(--colour);
+}
+
+.rail__line--through {
+  inset-block: 0;
+}
+
+.rail__line--start {
+  inset-block: var(--mark-y) 0;
+}
+
+.rail__line--end {
+  inset-block-start: 0;
+  block-size: var(--mark-y);
+}
+
+/* The link between the lanes of a stop on two or more lines. It lies over the lines that it crosses. */
+.rail__link {
+  position: absolute;
+  inset-block-start: calc(var(--mark-y) - var(--line) / 2);
+  inset-inline-start: calc(var(--from) * var(--pitch) + var(--pitch) / 2);
+  inline-size: calc((var(--to) - var(--from)) * var(--pitch));
+  block-size: var(--line);
+  background: var(--ink);
+}
+
+/*
+ * The mark of a stop. A full mark is a stop that is finished. A ring is a stop that goes on.
+ * A stop with an end that goes on shows its share of time: the script of the page gives `--share` (see live.ts).
+ */
+.rail__mark {
+  position: absolute;
+  inset-block-start: calc(var(--mark-y) - var(--mark) / 2);
+  inset-inline-start: calc(var(--lane) * var(--pitch) + (var(--pitch) - var(--mark)) / 2);
+  inline-size: var(--mark);
+  block-size: var(--mark);
+  border: var(--ring) solid var(--ink);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* Without the script, a stop without an end is a ring. With the script, the state of today decides. */
+.stop--open .rail__mark,
+.stop[data-state='running'] .rail__mark,
+.stop[data-state='planned'] .rail__mark {
+  background: var(--paper);
+}
+
+.stop[data-state='done'] .rail__mark {
+  background: var(--ink);
+}
+
+.stop[data-state='running'][data-share] .rail__mark {
+  border-width: 0.09375rem;
+  background: conic-gradient(var(--ink) calc(var(--share) * 1turn), var(--paper) 0);
+}
+
+.stop[data-state='planned'] .rail__mark {
+  border-style: dotted;
+}
+
+/*
+ * The lines. Each line starts at its own mark, next to its name. The mark is a radio button: it shows only that line.
+ */
+.line {
+  min-block-size: 2.75rem;
+}
+
+.line__label {
+  display: block;
+  padding-block: var(--row-pad);
+  cursor: pointer;
+}
+
+/* The lead from the mark of a line to its name. No other line is in its way: the lines to the right start lower. */
+.line__label::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(var(--mark-y) - var(--line) / 2);
+  inset-inline-start: calc(var(--lane) * var(--pitch) + var(--pitch) / 2);
+  inline-size: calc(var(--rail) - var(--lane) * var(--pitch) - var(--pitch) / 2 + var(--gap) - 0.375rem);
+  block-size: var(--line);
+  background: var(--colour);
+}
+
+.line__pick {
+  position: absolute;
+  inset-block-start: calc(var(--mark-y) - var(--pick) / 2);
+  inset-inline-start: calc(var(--lane) * var(--pitch) + (var(--pitch) - var(--pick)) / 2);
+  inline-size: var(--pick);
+  block-size: var(--pick);
+  margin: 0;
+  border-radius: 50%;
+  background: var(--colour);
+  cursor: pointer;
+  appearance: none;
+}
+
+/* The line that the reader selected has a ring around its mark, a heavy name and its skills. */
+.line__pick:checked {
+  box-shadow:
+    0 0 0 0.125rem var(--paper),
+    0 0 0 0.3125rem var(--ink);
+}
+
+.line__name {
+  font-weight: 600;
+}
+
+.line__pick:checked + .line__name {
+  font-weight: 800;
+}
+
+.line__skills {
+  display: none;
+  max-inline-size: 30rem;
+  padding-block-end: var(--row-pad);
+  color: var(--quiet);
+}
+
+.line:has(.line__pick:checked) .line__skills {
+  display: block;
+}
+
+.stop__skills,
+.skills > li {
+  display: inline;
+}
+
+/*
+ * The row of all lines: one mark over all lanes, as a station where each line stops.
+ * It is the choice of the full map, and the script of the page writes the day of today next to it.
+ */
+.line--all .line__pick {
+  inset-block-start: calc(var(--mark-y) - var(--mark) / 2);
+  inset-inline-start: calc((var(--pitch) - var(--mark)) / 2);
+  inline-size: calc(var(--rail) - var(--pitch) + var(--mark));
+  block-size: var(--mark);
+  border: var(--ring) solid var(--ink);
+  border-radius: var(--mark);
+  background: var(--paper);
+}
+
+.line--all .line__pick:checked {
+  background: var(--ink);
+  box-shadow: none;
+}
+
+.line--all .line__label::before {
+  content: none;
+}
+
+.line__today {
+  display: block;
+  color: var(--quiet);
+}
+
+.line__today:empty {
+  display: none;
+}
+
+/* The stops. A stop opens: its row then shows the full text. */
+.stop__summary {
+  display: grid;
+  padding-block: var(--row-pad);
+  padding-inline-end: 2rem;
+}
+
+.stop__title {
+  font-weight: 700;
+}
+
+.stop__meta {
+  color: var(--quiet);
+}
+
+/* "since 2026" stays on one line. */
+.stop__years {
+  white-space: nowrap;
+}
+
+/* The sign that a row opens: a plus, and a minus while the row is open. It is a drawing, so no program reads it. */
+.stop__summary::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(var(--mark-y) - 0.75rem);
+  inset-inline-end: 0;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  background:
+    linear-gradient(var(--quiet), var(--quiet)) center / 0.75rem 0.125rem no-repeat,
+    linear-gradient(var(--quiet), var(--quiet)) center / 0.125rem 0.75rem no-repeat;
+}
+
+.stop__body[open] > .stop__summary::after {
+  background: linear-gradient(var(--quiet), var(--quiet)) center / 0.75rem 0.125rem no-repeat;
+}
+
+.stop__more {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+  max-inline-size: 34rem;
+  padding-block: 0.125rem 1.25rem;
+}
+
+.stop__kind,
+.stop__facts dt {
+  color: var(--quiet);
+}
+
+.stop__facts {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.stop__facts dt,
+.stop__facts dd {
+  display: inline;
+}
+
+/* A link is 24 pixels high at least, so a finger can hit it. */
+.stop__link {
+  display: inline-block;
+  padding-block: 0.25rem;
+  font-weight: 700;
+}
+
+/* The name of a line in the text of a stop, with a mark in the colour of the line. */
+.tag {
+  white-space: nowrap;
+}
+
+.tag::before {
+  content: '';
+  display: inline-block;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  margin-inline-end: 0.3125rem;
+  border-radius: 50%;
+  background: var(--colour);
+}
+
+/*
+ * One line only. The reader selects a line, and the map shows the stops of that line.
+ * The other lines go away, but the marks of a shared stop stay: they show where the line meets the others.
+ */
+.map:has(.pick--1:checked) .stop:not(.on--1),
+.map:has(.pick--2:checked) .stop:not(.on--2),
+.map:has(.pick--3:checked) .stop:not(.on--3),
+.map:has(.pick--4:checked) .stop:not(.on--4),
+.map:has(.pick--5:checked) .stop:not(.on--5),
+.map:has(.pick--6:checked) .stop:not(.on--6),
+.map:has(.pick--7:checked) .stop:not(.on--7),
+.map:has(.pick--8:checked) .stop:not(.on--8) {
+  display: none;
+}
+
+.map:has(.pick--1:checked) .rail__line:not(.lane--1),
+.map:has(.pick--2:checked) .rail__line:not(.lane--2),
+.map:has(.pick--3:checked) .rail__line:not(.lane--3),
+.map:has(.pick--4:checked) .rail__line:not(.lane--4),
+.map:has(.pick--5:checked) .rail__line:not(.lane--5),
+.map:has(.pick--6:checked) .rail__line:not(.lane--6),
+.map:has(.pick--7:checked) .rail__line:not(.lane--7),
+.map:has(.pick--8:checked) .rail__line:not(.lane--8) {
+  visibility: hidden;
+}
+
+/* A pointer over a line or a stop shows that the row answers a click. */
+@media (hover: hover) {
+  .line__label:hover .line__name,
+  .stop__summary:hover .stop__title {
+    text-decoration: underline;
+    text-decoration-thickness: 0.0625em;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* The key of the marks, under the last stop. */
+.key {
+  display: grid;
+  gap: 0.375rem;
+  padding-block-start: 2rem;
+  color: var(--quiet);
+}
+
+.key__item {
+  position: relative;
+  padding-inline-start: 1.375rem;
+}
+
+.key__mark {
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-start: 0;
+  inline-size: var(--mark);
+  block-size: var(--mark);
+  border: var(--ring) solid var(--ink);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.key__mark--running {
+  background: var(--paper);
+}
+
+.key__mark--share {
+  border-width: 0.09375rem;
+  background: conic-gradient(var(--ink) 0.4turn, var(--paper) 0);
+}
+
+/* The mark with a share of time needs the script of the page. */
+.map:not(.is-live) .key__item--share {
+  display: none;
+}

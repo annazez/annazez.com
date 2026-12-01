@@ -1,0 +1,25 @@
+---
+/**
+ * The rail of one row of the map: what each line does in the row.
+ * `src/lib/map.ts` makes the row. The rail is a drawing: the text of the row says the same in words.
+ */
+import type { LineId } from '../data/lines.ts';
+import type { Row } from '../lib/map.ts';
+
+interface Props {
+  row: Row<LineId>;
+}
+
+const { row } = Astro.props;
+---
+
+<span class="rail" aria-hidden="true">
+  {row.lanes.map(
+    ({ line, segment }, lane) =>
+      segment !== 'none' && (
+        <i class:list={['rail__line', `rail__line--${segment}`, `line--${line}`, `lane--${lane + 1}`]} />
+      ),
+  )}
+  {row.link && <i class:list={['rail__link', `from--${row.link[0] + 1}`, `to--${row.link[1] + 1}`]} />}
+  {row.lanes.map(({ stop }, lane) => stop && <i class:list={['rail__mark', `lane--${lane + 1}`]} />)}
+</span>

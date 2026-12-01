@@ -1,0 +1,10 @@
+/* Styles of the page. The order matters: media modes, tokens, reset, type, page, contact, sign, map, print. */
+@import './media.css';
+@import './tokens.css';
+@import './reset.css';
+@import './type.css';
+@import './page.css';
+@import './contact.css';
+@import './sign.css';
+@import './map.css';
+@import './print.css';

@@ -1,0 +1,19 @@
+---
+import Profile from '../../components/Profile.astro';
+import { useDictionary } from '../../i18n/index.ts';
+import Base from '../../layouts/Base.astro';
+import { profileJsonLd, profileMd } from '../../lib/agents.ts';
+
+const { meta } = useDictionary('cs');
+---
+
+<Base
+  locale="cs"
+  title={meta.title}
+  description={meta.description}
+  path="/"
+  data={profileJsonLd('cs')}
+  markdown={profileMd('cs')}
+>
+  <Profile />
+</Base>

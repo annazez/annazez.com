@@ -1,0 +1,3 @@
+# Everyone can read this site, people and programs. Search engines can list it.
+User-agent: *
+Allow: /

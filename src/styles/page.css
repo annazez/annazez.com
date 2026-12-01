@@ -1,0 +1,80 @@
+/* The page: one column, or two columns on a wide screen. */
+
+.page {
+  max-inline-size: 76rem;
+  margin-inline: auto;
+  padding-block-end: 4rem;
+  padding-inline: clamp(1.25rem, 5vw, 3rem);
+}
+
+@media (--wide) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 40rem);
+    justify-content: space-between;
+    align-items: start;
+    column-gap: 4rem;
+  }
+
+  .foot {
+    grid-column: 2;
+  }
+}
+
+/* The link for a keyboard: it comes into view when it has the focus. */
+.skip {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 2;
+  padding: 0.5rem 0.75rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/* The foot: the two ways to reach the owner again, and two notes about the site. */
+.foot {
+  display: grid;
+  gap: 2.5rem;
+  padding-block-start: 3.5rem;
+}
+
+.foot__more {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  max-inline-size: 26rem;
+}
+
+.foot__notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+  color: var(--quiet);
+}
+
+.foot__notes p {
+  padding-block: 0.25rem;
+}
+
+/* A link is 24 pixels high at least, so a finger can hit it. */
+.foot__notes a {
+  display: inline-block;
+  padding-block: 0.25rem;
+  color: var(--ink);
+}
+
+/* The page for an address without a page. */
+.missing {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  padding-block: 4rem;
+}

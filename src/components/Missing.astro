@@ -1,0 +1,17 @@
+---
+/** The page for an address without a page: one sentence and the way back to the map. */
+import '../styles/global.css';
+import { useDictionary } from '../i18n/index.ts';
+import { localePath, toLocale } from '../i18n/locales.ts';
+
+const locale = toLocale(Astro.currentLocale);
+const { missing: t } = useDictionary(locale);
+---
+
+<main class="page missing">
+  <h1 class="t-name">{t.title}</h1>
+  <p class="t-lead">{t.text}</p>
+  <a class="button t-body" href={localePath(locale)}>
+    {t.back}
+  </a>
+</main>

@@ -1,0 +1,9 @@
+/*
+ * Media modes. Import this file in each style block that uses them.
+ *
+ * Wide: a screen with room for two columns. The name stays in the left column, and the map moves in the right column.
+ * Each smaller screen shows one column: the name, and then the map.
+ */
+@custom-media --wide (min-width: 64rem);
+@custom-media --dark (prefers-color-scheme: dark);
+@custom-media --motion (prefers-reduced-motion: no-preference);
