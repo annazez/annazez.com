@@ -23,7 +23,6 @@ export const cs: Dictionary = {
     title: 'Mapa mojí práce',
     intro: 'Každá linka je jeden obor mojí práce. Vyberte linku a uvidíte jen její zastávky a moje dovednosti v oboru.',
     pick: 'Zobrazit jen tyto linky',
-    today: 'Dnes, %date. Aktivní zastávky: %running z %total.',
     since: 'od roku %year',
     lines: 'Linky',
     stops: 'Zastávky',

@@ -66,11 +66,11 @@ The script writes each click to the address, and it does not add a step to the h
 
 The build does not know the day. If it did, the files of the site changed each day, and the check of the live site failed.
 
-The script of the page reads the clock of the reader (`src/scripts/live.ts`). It gives each stop its state from the dates of the stop: planned, active or finished. An active stop with an end also gets the share of its time that is over, and its mark shows the share. The script writes the day and the number of the active stops under the key of the marks.
+The script of the page reads the clock of the reader (`src/scripts/live.ts`). It gives each stop its state from the dates of the stop: planned, active or finished. An active stop with an end also gets the share of its time that is over, and its mark shows the share. The page writes no date and no number of stops: the marks say the state.
 
 `src/lib/time.ts` holds the rules of the dates as pure functions. A date is a year and a month, or a year only. A stop is active from the first day of its first month to the last day of its last month.
 
-Without the script, a stop without an end is a ring, and each other stop is full. The page shows no day then, and the key leaves out the mark with a share.
+Without the script, a stop without an end is a ring, and each other stop is full. The key then leaves out the mark with a share.
 
 ## The scripts of the page
 
@@ -79,7 +79,7 @@ Without the script, a stop without an end is a ring, and each other stop is full
 | File           | Job                                                                      |
 | -------------- | ------------------------------------------------------------------------ |
 | `lines.ts`     | Keeps the selected lines in the address of the page, such as `/?line=it` |
-| `live.ts`      | Gives each stop its state today, and writes the day                      |
+| `live.ts`      | Gives each stop its state today                                          |
 | `target.ts`    | Opens the stop that the address names, such as `/#lumi`                  |
 | `print.ts`     | Opens each stop before the browser prints, and closes them again         |
 | `map-tools.ts` | The tools of the map for an AI agent                                     |

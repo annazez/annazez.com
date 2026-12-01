@@ -67,7 +67,7 @@ describe('texts of the page', () => {
     test(`the texts of the page have the typography of the language (${locale})`, () => {
       const { map, stops } = useDictionary(locale);
       // The place for a value stays a place: the page puts the value in.
-      expect(map.today).toContain('%date');
+      expect(map.since).toContain('%year');
       expect(dictionaries[locale].foot.business).toMatch(/%name.+%id.+%office.+%register/);
       expect(stops.buddy.text).toContain(`${locale === 'cs' ? 'roce' : 'in'}\u00a02025/26`);
     });

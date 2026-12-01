@@ -18,11 +18,11 @@ Personal site of Anna Zezulka. One page shows her work as the map of a transport
 | Language                | The link above the name (`/` English, `/cs/` Czech)        |
 | Paper                   | The print command of the browser: each stop opens          |
 
-The map knows the day. A stop that goes on has a ring. A stop with a known end shows how much of its time is over. A finished stop is full. The key under the map gives the date and the number of the active stops.
+The map knows the day. A stop that goes on has a ring. A stop with a known end shows how much of its time is over. A finished stop is full. The key under the map explains each mark.
 
 The page takes the day from the clock of the visitor. Thus the files of the site are the same on each day, and the map is never out of date.
 
-A line is a switch, and it needs no script: the styles of the page do the work. Without a script, the map shows each line and each stop, and a line still shows only its stops. The address does not keep the selected lines then, and the map does not show the day.
+A line is a switch, and it needs no script: the styles of the page do the work. Without a script, the map shows each line and each stop, and a line still shows only its stops. The address does not keep the selected lines then, and the marks do not follow the day. A stop without an end has a ring, and each other stop is full.
 
 ## For AI agents
 

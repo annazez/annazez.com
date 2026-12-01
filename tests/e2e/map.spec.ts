@@ -23,7 +23,6 @@ import {
   stop,
   stops,
   STOPS,
-  tally,
   test,
   texts,
   watchPage,
@@ -402,15 +401,15 @@ test.describe('the lines as switches', () => {
     await expect(stop(page, off(line).id)).toBeVisible();
   });
 
-  test('each line has a stop, and the number of the active stops stays the number of the full map', async ({
-    page,
-  }) => {
+  test('each line has a stop, and a selected line keeps the state of each of its stops', async ({ page }) => {
     await openMap(page);
+    const running = stops(page).and(page.locator('[data-state="running"]'));
     for (const line of LINES) {
       await pick(page, line).check();
       expect(on(line).length, line).toBeGreaterThan(0);
       await expect(stops(page).filter({ visible: true }), line).toHaveCount(on(line).length);
-      await expect(page.locator('[data-today]')).toContainText(tally('en', ACTIVE));
+      // A selected line hides stops. It does not change what a stop is today.
+      await expect(running, line).toHaveCount(ACTIVE);
       await pick(page, line).uncheck();
     }
   });

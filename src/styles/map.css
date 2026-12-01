@@ -534,13 +534,3 @@
 .map:not(.is-live) .key__item--share {
   display: none;
 }
-
-/* The day of the reader: the marks show the state on that day. The script of the page writes it. */
-.map__today {
-  padding-block-start: 0.75rem;
-  color: var(--quiet);
-}
-
-.map__today:empty {
-  display: none;
-}

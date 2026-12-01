@@ -8,7 +8,6 @@ import { useDictionary, type Dictionary } from '../src/i18n/index.ts';
 import type { Locale } from '../src/i18n/locales.ts';
 import { profile, type Profile, type StopView } from '../src/lib/profile.ts';
 import { endOf, shareAt, startOf, stateAt, type Span, type State } from '../src/lib/time.ts';
-import { insert } from '../src/lib/typeset.ts';
 
 export type { LineId, Locale, StopView };
 
@@ -17,8 +16,6 @@ export const LINES = lines;
 
 /** The day of the tests. Each test gives it to the page, so the state of the map is the same on each day. */
 export const TODAY = '2026-12-01T12:00:00Z';
-/** That day as the page writes it. */
-export const TODAY_TEXT: Record<Locale, string> = { en: '1 December 2026', cs: '1. prosince 2026' };
 
 const maps: Record<Locale, Profile> = { en: profile('en'), cs: profile('cs') };
 const words: Record<Locale, Dictionary> = { en: useDictionary('en'), cs: useDictionary('cs') };
@@ -106,13 +103,6 @@ export const SAMPLE = {
     ALL.toSorted((a, b) => b.text.length + b.place.length - (a.text.length + a.place.length))[0] ??
     example('a stop', () => true),
 } as const;
-
-/** The text under the key of the marks after the date: the number of the active stops and of all stops. */
-export function tally(locale: Locale, running: number): string {
-  const mark = '\u0000';
-  const text = insert(texts(locale).map.today, { date: mark, running: String(running), total: String(STOPS) });
-  return (text.split(mark)[1] ?? '').replace(/^\W+/, '');
-}
 
 /** A list as the page shows it: each item but the last has a comma. */
 export const withCommas = (items: readonly string[]): string[] =>

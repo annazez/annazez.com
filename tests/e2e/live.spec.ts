@@ -21,10 +21,8 @@ import {
   stop,
   stops,
   STOPS,
-  tally,
   test,
   texts,
-  TODAY_TEXT,
   watchPage,
 } from './support.ts';
 
@@ -120,20 +118,17 @@ test.describe('the state of the map today', () => {
   });
 
   for (const locale of LOCALES) {
-    test(`the key of the marks gives the day and the number of the active stops (${locale})`, async ({ page }) => {
+    test(`the key explains each mark, and the map ends with the key (${locale})`, async ({ page }) => {
       await openMap(page, { locale });
-      const today = page.locator('[data-today]');
-      await expect(today).toContainText(TODAY_TEXT[locale]);
-      await expect(today).toContainText(tally(locale, ACTIVE));
-      expect(tally(locale, ACTIVE)).toContain(String(STOPS));
-      // The day stands under the key: the marks show the state on that day.
-      await expect(page.locator('.key + [data-today]')).toBeVisible();
       await expect(page.locator('.key__item')).toHaveText([
         texts(locale).map.key.running,
         texts(locale).map.key.share,
         texts(locale).map.key.done,
         texts(locale).map.key.shared,
       ]);
+      // The map once had a line with the day and the number of the active stops under the key.
+      // The owner did not know what the numbers meant, so the line went away. The marks say the state.
+      await expect(map(page).locator(':scope > *').last()).toHaveClass(/(^| )key( |$)/);
     });
   }
 
@@ -148,7 +143,7 @@ test.describe('the state of the map today', () => {
     // Only the stops without an end stay active.
     const open = ALL.filter(({ end }) => end === undefined).length;
     expect(activeAt(later)).toHaveLength(open);
-    await expect(page.locator('[data-today]')).toContainText(tally('en', open));
+    await expect(stops(page).and(page.locator('[data-state="running"]'))).toHaveCount(open);
   });
 
   test('the state follows the clock: an earlier day shows the later stops as planned', async ({ page }) => {
@@ -163,7 +158,7 @@ test.describe('the state of the map today', () => {
     const planned = await fill(page, newest.id);
     expect(planned.mark).toBe(planned.paper);
     expect(planned.edge).toBe('dotted');
-    await expect(page.locator('[data-today]')).toContainText(tally('en', activeAt(earlier).length));
+    await expect(stops(page).and(page.locator('[data-state="running"]'))).toHaveCount(activeAt(earlier).length);
   });
 });
 
@@ -179,9 +174,8 @@ test.describe('the page without its script', () => {
     await expect(stop(page, SAMPLE.open.id).locator('.stop__text')).toBeVisible();
   });
 
-  test('the key has no day and no mark that needs the script', async ({ page }) => {
+  test('the key has no mark that needs the script', async ({ page }) => {
     await page.goto(home('en'));
-    await expect(page.locator('[data-today]')).toBeHidden();
     await expect(page.locator('.key__item')).toHaveCount(4);
     await expect(page.locator('.key__item').filter({ visible: true })).toHaveCount(3);
     await expect(page.locator('.key__item--share')).toBeHidden();
