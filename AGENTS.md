@@ -30,9 +30,9 @@ The project has two goals. The first goal is that a visitor learns in one minute
 
 The site is one page for each language. The page has three parts, and each part has one job.
 
-- The sign: the name of the owner, one sentence about her, and the two ways to reach her.
+- The sign: the name of the owner, one sentence about her, a short offer of collaboration, and the two ways to reach her.
 - The map: each field of her work as a line, and each job, project, course, programme and award as a stop.
-- The foot: the two ways to reach her again, and two notes about the site.
+- The foot: the business data of the owner, and two notes about the site.
 
 An address without a page gets one more page. It says that the page is missing and gives the way back.
 
@@ -58,6 +58,7 @@ The site also gives its content to programs. They get `llms.txt`, the profile as
 14. The page follows the colour scheme of the reader: white paper or black paper. Each line has one colour for each paper.
 15. The print form is a document. It uses white paper, shows each stop open, and has no controls.
 16. Decorative layers must have `pointer-events: none`.
+17. A line of the map is a switch. One click selects the line, and a second click on the same line clears it. Do not add a second control for the same job.
 
 ## Content rules
 
@@ -70,9 +71,11 @@ The site also gives its content to programs. They get `llms.txt`, the profile as
 7. The texts are in English and in Czech. The Czech text uses the feminine forms that the owner uses.
 8. Code, comments and documents are in English.
 9. Do not type non-breaking spaces. The `typeset` function adds them.
-10. The page has one profile link and one contact address: `src/data/site.ts` holds them. Do not add a second address, a telephone number or a second network.
+10. The page has one profile link and one contact address: `src/data/site.ts` holds them. The page shows them one time, in the sign. Do not add a second contact address, a telephone number or a second network.
 11. A stop names a public organisation or a project of the owner. Do not name a private client or a private person.
 12. A link of a stop goes to the site of that stop. Open the address before you add it.
+13. The foot shows the business data that Czech law demands from a self-employed person. The data are her name, her identification number, her registered office and her entry in the trade register. `src/data/site.ts` holds them. Copy them from the public register, and show no other data from it.
+14. The offer in the sign says that the owner accepts new work. It gives no price and no promise.
 
 ## Work rules
 
