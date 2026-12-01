@@ -99,8 +99,6 @@ After a change of the design, draw the pictures again.
 
 Each action has a full commit hash, each job has only the permissions that it needs, and no job keeps credentials without a reason. `actionlint` and `zizmor` check these rules.
 
-The repository names its objects with SHA-256: a commit has a name of 64 characters, not 40. A script that reads the name of a commit must take the two lengths.
-
 `.zap/rules.tsv` lists the findings of ZAP that are decisions of the project, each with its reason.
 
 The check of `live.yml` does two things. It finds a change that the host makes to a file, and it shows that the build is reproducible. The builder of Cloudflare and the runner of GitHub build the same commit, and the files must be the same.
@@ -157,6 +155,6 @@ Each fault that a person or a scanner found has a gate now (AGENTS.md, rule 5 of
 | The page for a missing address under `/cs/` was in English | The build made `/cs/404/index.html`, and the host looks for `/cs/404.html` | `missing.spec.ts`; `build.format` in `astro.config.ts` |
 | Tests failed after each change of the content | The tests named stops and counted them | `tests/content.ts`: a test reads the content from the data |
 | Lighthouse found a fault in the catalogue of resources | The catalogue listed the profile as Markdown. The rules of ARD know Markdown only as an agent skill | The catalogue lists the profile as JSON; `pnpm run test:lighthouse` |
-| The check of the commit messages failed on the first push | The repository names its objects with SHA-256. The name that means "no commit" has 64 zeros there, and the workflow knew 40 zeros only | `ci.yml` takes a row of zeros of each length |
+| The check of the commit messages failed on the first push | The first repository of the project named its objects with SHA-256. The name that means "no commit" has 64 zeros there, and the workflow knew 40 zeros only | `ci.yml` takes a row of zeros of each length |
 | The pictures of a phone were different on the CI machine | A person drew the first pictures on a different machine | The workflow `pictures.yml` draws each picture on the CI machine |
-| Cloudflare did not build the first push | The repository names its objects with SHA-256, and the builder of Cloudflare fetches into a repository with SHA-1 names | The check \"Workers Builds\" of each commit fails, and `live.yml` fails when the live site is not the build of `main` |
+| Cloudflare did not build the first push | The first repository of the project named its objects with SHA-256, and the builder of Cloudflare fetches into a repository with SHA-1 names | The repository has SHA-1 names now. The check "Workers Builds" of each commit shows a build that fails, and `live.yml` fails when the live site is not the build of `main` |

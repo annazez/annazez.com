@@ -39,7 +39,7 @@ jobs:
           FROM: ${{ github.event.pull_request.base.sha || github.event.before }}
           TO: ${{ github.event.pull_request.head.sha || github.sha }}
         # The first push of a branch has no commit before it: its name is a row of zeros.
-        # The repository names its objects with SHA-256, so the row has 64 zeros, not 40. The check takes each length.
+        # A repository with SHA-256 names gives a row of 64 zeros, not 40. The check takes each length.
         run: |
           if [ -z "$(printf '%s' "$FROM" | tr -d '0')" ]; then
             pnpm exec commitlint --last --verbose

@@ -132,8 +132,6 @@ The rules that keep the page simple are in [`AGENTS.md`](AGENTS.md).
 
 Workers Builds of Cloudflare builds each push to `main` (`pnpm run build`) and serves it at the address above (`pnpm run deploy`). `wrangler.json` has the settings. The site is a set of static files: no code runs on a server. The site has no analytics and no cookies. People and programs can read each page, and search engines can list the site (`robots.txt` permits all).
 
-On 1 December 2026, the first step does not work yet. The repository names its objects with SHA-256, and the builder of Cloudflare cannot fetch such a repository. So the first build went to Cloudflare through its API for static assets. Until the builder can read the repository, a push does not change the live site, and the check "Workers Builds" of each commit fails.
-
 The addresses `annazez.eu` and `zezulka.me` send a visitor to `annazez.com`.
 
 ## Licence

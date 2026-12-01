@@ -135,11 +135,7 @@ The rule of `annazez.eu` names these two hosts only. The other sites of that dom
 
 ## Build and deploy
 
-Workers Builds of Cloudflare builds each push to the `main` branch with `pnpm run build`, and then runs `pnpm run deploy`. A failed build does not change the live site. The build is reproducible: one commit gives the same files on each machine, byte for byte. The check of the live site shows it each week, because the builder of Cloudflare and the runner of GitHub are two machines. `wrangler.json` has the settings of the Worker.
-
-On 1 December 2026, the builder of Cloudflare cannot fetch this repository, because the repository names its objects with SHA-256. The first build went to Cloudflare through its API for static assets. That upload has three steps: a manifest of the files, the files, and one version of the Worker. `pnpm run test:live` showed that the live site is that build. A push does not change the live site until the builder can read the repository.
-
-The settings of the Worker:
+Workers Builds of Cloudflare builds each push to the `main` branch with `pnpm run build`, and then runs `pnpm run deploy`. A failed build does not change the live site. The build is reproducible: one commit gives the same files on each machine, byte for byte. The check of the live site shows it each week, because the builder of Cloudflare and the runner of GitHub are two machines. `wrangler.json` has the settings of the Worker:
 
 | Setting        | Value                  | Why                                               |
 | -------------- | ---------------------- | ------------------------------------------------- |
