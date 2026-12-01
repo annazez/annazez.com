@@ -1,8 +1,9 @@
-/** The tools of the map for an AI agent: read the lines and the stops, show one line, read the contact. */
+/** The tools of the map for an AI agent: read the lines and the stops, select one line, read the contact. */
 import { EMAIL, LINKEDIN, NAME } from '../data/site.ts';
 import { shareAt, stateAt } from '../lib/time.ts';
 import { ALL_LINES, mapToolSpecs, nameFrom, plainText, type Tool } from '../lib/tools.ts';
 import { all, required, spanOf } from './dom.ts';
+import { selectLines } from './lines.ts';
 
 /** The text of an element as an agent reads it. A missing element gives no text. */
 const textOf = (selector: string, root: ParentNode): string =>
@@ -73,7 +74,7 @@ export function mapTools(map: HTMLElement): Tool[] {
       ...specs.showLine,
       run(input) {
         const line = nameFrom(input, 'line', [...lineNames, ALL_LINES]);
-        required<HTMLInputElement>(`.line__pick[value="${line}"]`, map).checked = true;
+        selectLines(map, line === ALL_LINES ? [] : [line]);
         return {
           line,
           stops: all<HTMLElement>('[data-stop]', map).filter((stop) => stop.offsetParent !== null).length,

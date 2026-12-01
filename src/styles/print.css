@@ -8,11 +8,11 @@
     --ink: var(--black);
     --quiet: var(--grey);
     --line-inclusion: var(--teal);
-    --line-communication: var(--raspberry);
+    --line-communication: var(--crimson);
     --line-ecology: var(--green);
     --line-it: var(--blue);
-    --line-psychology: var(--rust);
-    --line-business: var(--violet);
+    --line-psychology: var(--ochre);
+    --line-business: var(--plum);
   }
 
   .page {
@@ -49,5 +49,10 @@
 
   .stop {
     break-inside: avoid;
+  }
+
+  /* If the reader selected lines, the paper is the document of those lines: it does not name the other lines. */
+  .map:has(.line__pick:checked) .line:not(:has(.line__pick:checked)) {
+    display: none;
   }
 }

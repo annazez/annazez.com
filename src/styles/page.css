@@ -10,7 +10,7 @@
 @media (--wide) {
   .page {
     display: grid;
-    grid-template-columns: minmax(0, 22rem) minmax(0, 40rem);
+    grid-template-columns: minmax(0, 24rem) minmax(0, 40rem);
     justify-content: space-between;
     align-items: start;
     column-gap: 4rem;
@@ -38,18 +38,17 @@
   transform: none;
 }
 
-/* The foot: the two ways to reach the owner again, and two notes about the site. */
+/* The foot: the business data of the owner, and two notes about the site. */
 .foot {
   display: grid;
-  gap: 2.5rem;
-  padding-block-start: 3.5rem;
+  gap: 0.5rem;
+  max-inline-size: 38rem;
+  padding-block-start: 3rem;
+  color: var(--quiet);
 }
 
-.foot__more {
-  display: grid;
-  gap: 1.25rem;
-  justify-items: start;
-  max-inline-size: 26rem;
+.foot__business {
+  text-wrap: pretty;
 }
 
 .foot__notes {
@@ -57,24 +56,21 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 1.5rem;
-  color: var(--quiet);
-}
-
-.foot__notes p {
-  padding-block: 0.25rem;
 }
 
 /* A link is 24 pixels high at least, so a finger can hit it. */
-.foot__notes a {
+.foot__source {
   display: inline-block;
   padding-block: 0.25rem;
   color: var(--ink);
 }
 
-/* The page for an address without a page. */
+/* The page for an address without a page: one column on each screen. */
 .missing {
   display: grid;
+  grid-template-columns: minmax(0, 34rem);
   gap: 1.25rem;
+  justify-content: start;
   justify-items: start;
   padding-block: 4rem;
 }

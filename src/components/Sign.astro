@@ -1,5 +1,8 @@
 ---
-/** The sign: the name, one sentence about the owner, the two ways to reach her, and the link to the other language. */
+/**
+ * The sign: the name, one sentence about the owner, her offer of collaboration, the two ways to reach her,
+ * and the link to the other language.
+ */
 import '../styles/global.css';
 import Contact from './Contact.astro';
 import { NAME } from '../data/site.ts';
@@ -21,6 +24,9 @@ const others = locales.filter((code) => code !== locale);
   </nav>
   <h1 class="sign__name t-name">{NAME}</h1>
   <p class="sign__lead t-lead">{t.lead}</p>
-  <Contact />
-  <p class="sign__more t-small">{t.languages}</p>
+  {/* The offer and the two ways to answer it stay together. */}
+  <div class="sign__reach">
+    <p class="sign__offer t-body">{t.offer}</p>
+    <Contact />
+  </div>
 </header>

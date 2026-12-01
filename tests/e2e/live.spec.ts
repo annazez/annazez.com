@@ -12,6 +12,7 @@ import {
   LOCALES,
   map,
   on,
+  onAny,
   openMap,
   partOf,
   pick,
@@ -119,14 +120,20 @@ test.describe('the state of the map today', () => {
   });
 
   for (const locale of LOCALES) {
-    test(`the row of all lines gives the day and the number of the active stops (${locale})`, async ({ page }) => {
+    test(`the key of the marks gives the day and the number of the active stops (${locale})`, async ({ page }) => {
       await openMap(page, { locale });
       const today = page.locator('[data-today]');
       await expect(today).toContainText(TODAY_TEXT[locale]);
       await expect(today).toContainText(tally(locale, ACTIVE));
       expect(tally(locale, ACTIVE)).toContain(String(STOPS));
-      // The day is a part of the name of the choice, so a screen reader says it too.
-      await expect(pick(page, 'all')).toHaveAccessibleName(new RegExp(TODAY_TEXT[locale].replaceAll('.', '\\.')));
+      // The day stands under the key: the marks show the state on that day.
+      await expect(page.locator('.key + [data-today]')).toBeVisible();
+      await expect(page.locator('.key__item')).toHaveText([
+        texts(locale).map.key.running,
+        texts(locale).map.key.share,
+        texts(locale).map.key.done,
+        texts(locale).map.key.shared,
+      ]);
     });
   }
 
@@ -172,20 +179,36 @@ test.describe('the page without its script', () => {
     await expect(stop(page, SAMPLE.open.id).locator('.stop__text')).toBeVisible();
   });
 
-  test('the row of all lines has no day, and the key has no mark that needs the script', async ({ page }) => {
+  test('the key has no day and no mark that needs the script', async ({ page }) => {
     await page.goto(home('en'));
     await expect(page.locator('[data-today]')).toBeHidden();
-    await expect(page.locator('.key__item')).toHaveCount(3);
+    await expect(page.locator('.key__item')).toHaveCount(4);
+    await expect(page.locator('.key__item').filter({ visible: true })).toHaveCount(3);
     await expect(page.locator('.key__item--share')).toBeHidden();
   });
 
-  test('a line still shows only its stops: the styles do that', async ({ page }) => {
+  test('a line is still a switch: the styles show only its stops, and a second click clears it', async ({ page }) => {
     await page.goto(home('en'));
     for (const line of LINES) {
-      await pick(page, line).check();
+      const name = page.locator(`.line[data-line="${line}"] .line__name`);
+      await name.click();
+      await expect(pick(page, line)).toBeChecked();
       await expect(stops(page).filter({ visible: true })).toHaveCount(on(line).length);
       await expect(page.locator(`.line[data-line="${line}"] .line__skills`)).toBeVisible();
+
+      await name.click();
+      await expect(pick(page, line)).not.toBeChecked();
+      await expect(stops(page).filter({ visible: true })).toHaveCount(STOPS);
     }
+    // Without the script, the address of the page stays as it is.
+    expect(new URL(page.url()).search).toBe('');
+  });
+
+  test('two selected lines show the stops of the two lines', async ({ page }) => {
+    await page.goto(home('en'));
+    const lines = SAMPLE.shared.lines.slice(0, 2);
+    for (const line of lines) await pick(page, line).check();
+    await expect(stops(page).filter({ visible: true })).toHaveCount(onAny(lines).length);
   });
 
   test('a stop without an end is a ring, and no stop has a state', async ({ page }) => {

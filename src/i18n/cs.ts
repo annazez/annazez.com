@@ -10,7 +10,7 @@ export const cs: Dictionary = {
 
   sign: {
     lead: 'Full-stack vývojářka a studentka psychologie z Ostravy. Propojuji porozumění lidem se softwarem, výzkumem a komunikací.',
-    languages: 'Mluvím česky, anglicky (C1) a trochu německy (A1).',
+    offer: 'Jsem otevřená novým projektům a spolupráci. Napište mi.',
     skip: 'Přeskočit na mapu',
     language: 'Jazyk',
   },
@@ -21,10 +21,8 @@ export const cs: Dictionary = {
 
   map: {
     title: 'Mapa mojí práce',
-    intro:
-      'Každá linka je jeden obor mojí práce. Zastávka na dvou a více linkách je propojuje. Vyberte linku a uvidíte jen její zastávky a moje dovednosti v oboru.',
-    pick: 'Linky',
-    all: 'Všechny linky',
+    intro: 'Každá linka je jeden obor mojí práce. Vyberte linku a uvidíte jen její zastávky a moje dovednosti v oboru.',
+    pick: 'Zobrazit jen tyto linky',
     today: 'Dnes, %date. Aktivní zastávky: %running z %total.',
     since: 'od roku %year',
     lines: 'Linky',
@@ -36,6 +34,7 @@ export const cs: Dictionary = {
       running: 'aktivní',
       share: 'aktivní, s daným koncem: tmavá část je čas, který už uplynul',
       done: 'ukončeno',
+      shared: 'zastávka na dvou a více linkách je propojuje',
     },
   },
 
@@ -238,7 +237,7 @@ export const cs: Dictionary = {
   },
 
   foot: {
-    more: 'Mapa je zkrácená podoba mojí práce. Všechno podrobně je na LinkedInu.',
+    business: '%name, IČO %id, sídlo %office. Zapsaná v živnostenském rejstříku (%register).',
     privacy: 'Web nenastavuje cookies a nenačítá nic z cizích webů.',
     source: 'Zdrojový kód',
   },

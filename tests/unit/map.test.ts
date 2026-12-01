@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { passRow, startRows, stopRows, type Row } from '../../src/lib/map.ts';
+import { startRows, stopRows, type Row } from '../../src/lib/map.ts';
 
 const lines = ['a', 'b', 'c'] as const;
 type Line = (typeof lines)[number];
@@ -23,9 +23,8 @@ describe('the rows above the stops', () => {
     }
   });
 
-  test('the row between the starts and the stops lets each line pass', () => {
-    expect(drawn(passRow(lines))).toBe('|||');
-    expect(passRow(lines).lanes.map(({ line }) => line)).toEqual(['a', 'b', 'c']);
+  test('each row has one lane for each line, in the order of the lines', () => {
+    for (const row of startRows(lines)) expect(row.lanes.map(({ line }) => line)).toEqual(['a', 'b', 'c']);
   });
 });
 

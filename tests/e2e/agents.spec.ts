@@ -308,26 +308,32 @@ test.describe('tools of the map for an AI agent', () => {
     }
   });
 
-  test('show_line shows one line on the screen, and "all" shows the full map again', async ({ page }) => {
+  test('show_line selects one line on the screen, and "all" shows the full map again', async ({ page }) => {
     await withModelContext(page);
     await openMap(page);
+    const selected = page.locator('.line__pick:checked');
 
     for (const line of LINES) {
       expect(await call(page, 'show_line', { line })).toEqual({ line, stops: on(line).length });
+      // The tool selects one line: it clears the line that it selected before.
       await expect(pick(page, line)).toBeChecked();
+      await expect(selected).toHaveCount(1);
       await expect(stop(page, on(line)[0]?.id ?? '')).toBeVisible();
       await expect(stop(page, off(line).id)).toBeHidden();
       await expect(page.locator(`.line[data-line="${line}"] .line__skills`)).toBeVisible();
+      // The address of the page follows the tool, as it follows a click.
+      expect(new URL(page.url()).search).toBe(`?line=${line}`);
     }
 
     expect(await call(page, 'show_line', { line: 'all' })).toEqual({ line: 'all', stops: STOPS });
-    await expect(pick(page, 'all')).toBeChecked();
+    await expect(selected).toHaveCount(0);
     await expect(stops(page).filter({ visible: true })).toHaveCount(STOPS);
+    expect(new URL(page.url()).search).toBe('');
 
     expect((await call(page, 'show_line', { line: 'tram' })).error).toContain(
       `"line" must be one of: ${[...LINES, 'all'].join(', ')}.`,
     );
-    await expect(pick(page, 'all')).toBeChecked();
+    await expect(selected).toHaveCount(0);
   });
 
   test('get_contact gives the LinkedIn profile and the one e-mail address', async ({ page }) => {

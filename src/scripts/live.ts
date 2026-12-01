@@ -1,6 +1,6 @@
 /**
  * The state of the map today. The page that the build makes knows no date, so it is the same on each day.
- * This script reads the clock of the reader: it gives each stop its state, and it writes the day next to "All lines".
+ * This script reads the clock of the reader: it gives each stop its state, and it writes the day under the key of the marks.
  */
 import { languageTag, toLocale } from '../i18n/locales.ts';
 import { shareAt, stateAt } from '../lib/time.ts';

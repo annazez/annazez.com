@@ -1,5 +1,5 @@
 import { languageName } from '../../src/i18n/locales.ts';
-import { expect, home, LOCALES, openMap, SAMPLE, stops, STOPS, test, texts } from './support.ts';
+import { expect, home, LINES, LOCALES, openMap, SAMPLE, stops, STOPS, test, texts } from './support.ts';
 
 test.describe('the two languages', () => {
   test('the link in the corner goes to the Czech page, and the link there goes back', async ({ page }) => {
@@ -57,7 +57,8 @@ test.describe('the keyboard', () => {
     await openMap(page);
     for (const selector of [
       '.sign .contact__linkedin',
-      '.foot .contact__email',
+      '.sign .contact__email',
+      '.foot__source',
       `[data-stop="${SAMPLE.open.id}"] summary`,
     ]) {
       const element = page.locator(selector);
@@ -73,5 +74,25 @@ test.describe('the keyboard', () => {
       expect(outline.outlineStyle, selector).toBe('solid');
       expect(outline.width, selector).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  test('a line with the keyboard focus has the ring around its name', async ({ page }) => {
+    await openMap(page);
+    const line = LINES.at(1) ?? LINES[0];
+    const mark = page.locator(`.line__pick[value="${line}"]`);
+    await mark.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(mark).toBeFocused();
+    // The mark is too small to carry the ring, so its name carries it.
+    const outline = await page.locator(`.line[data-line="${line}"] .line__name`).evaluate((node) => {
+      const { outlineStyle, outlineWidth } = getComputedStyle(node);
+      return { outlineStyle, width: Number.parseFloat(outlineWidth) };
+    });
+    expect(outline.outlineStyle).toBe('solid');
+    expect(outline.width).toBeGreaterThanOrEqual(2);
+    // A line without the focus has no ring.
+    const other = page.locator(`.line[data-line="${LINES[0]}"] .line__name`);
+    expect(await other.evaluate((node) => getComputedStyle(node).outlineStyle)).toBe('none');
   });
 });

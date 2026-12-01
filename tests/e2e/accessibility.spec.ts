@@ -60,13 +60,16 @@ for (const locale of LOCALES) {
 }
 
 test.describe('names and sizes of the controls', () => {
-  test('each line is a radio button with the name of the line, in one group', async ({ page }) => {
+  test('each line is a checkbox with the name of the line, in one group', async ({ page }) => {
     await openMap(page);
     const group = page.getByRole('group', { name: texts().map.pick });
     for (const { name } of content().lines) {
-      await expect(group.getByRole('radio', { name, exact: true })).toBeVisible();
+      const line = group.getByRole('checkbox', { name, exact: true });
+      await expect(line).toBeVisible();
+      // A checkbox tells a screen reader its state: selected or not.
+      await expect(line).not.toBeChecked();
     }
-    await expect(group.getByRole('radio', { name: new RegExp(`^${texts().map.all}`) })).toBeChecked();
+    await expect(group.getByRole('checkbox')).toHaveCount(LINES.length);
   });
 
   test('each control is 24 pixels wide and high at least, and a line or a stop is easy to hit with a finger', async ({

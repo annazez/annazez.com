@@ -31,7 +31,7 @@ export const en = {
 
   sign: {
     lead: 'Full-stack developer and psychology student from Ostrava. I connect an understanding of people with software, research and communication.',
-    languages: 'I speak Czech, English (C1) and some German (A1).',
+    offer: 'I am open to new projects and collaboration. Write to me.',
     skip: 'Skip to the map',
     language: 'Language',
   },
@@ -42,10 +42,8 @@ export const en = {
 
   map: {
     title: 'The map of my work',
-    intro:
-      'Each line is one field of my work. A stop on two or more lines connects them. Choose a line to see only its stops and my skills in that field.',
-    pick: 'Lines',
-    all: 'All lines',
+    intro: 'Each line is one field of my work. Select a line to see only its stops and my skills in that field.',
+    pick: 'Show only these lines',
     today: 'Today, %date. Active stops: %running of %total.',
     since: 'since %year',
     lines: 'Lines',
@@ -57,6 +55,7 @@ export const en = {
       running: 'active',
       share: 'active, with an end: the dark part is the time that has passed',
       done: 'finished',
+      shared: 'a stop on two or more lines connects them',
     },
   },
 
@@ -265,7 +264,8 @@ export const en = {
   } satisfies Record<StopId, StopText>,
 
   foot: {
-    more: 'The map is the short form of my work. The full record is on LinkedIn.',
+    business:
+      '%name, business ID (IČO) %id, registered office %office, Czech Republic. Entered in the Trade Licensing Register (%register).',
     privacy: 'The site sets no cookies and loads nothing from other sites.',
     source: 'Source code',
   },

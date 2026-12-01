@@ -9,10 +9,9 @@ import Rail from './Rail.astro';
 import { lines as lanes, type LineId } from '../data/lines.ts';
 import { useDictionary } from '../i18n/index.ts';
 import { toLocale } from '../i18n/locales.ts';
-import { passRow, startRows, stopRows } from '../lib/map.ts';
+import { startRows, stopRows } from '../lib/map.ts';
 import { need } from '../lib/need.ts';
 import { hostOf, profile } from '../lib/profile.ts';
-import { ALL_LINES } from '../lib/tools.ts';
 
 const locale = toLocale(Astro.currentLocale);
 const { map: t } = useDictionary(locale);
@@ -37,6 +36,7 @@ const withCommas = (items: readonly string[]): string[] =>
   <h2 class="sr-only">{t.title}</h2>
   <p class="map__intro t-body">{t.intro}</p>
 
+  {/* Each line is a switch: a click selects the line, and a second click clears it. The map needs no script for that. */}
   <fieldset class="lines">
     <legend class="sr-only">{t.pick}</legend>
     <ul>
@@ -44,7 +44,7 @@ const withCommas = (items: readonly string[]): string[] =>
         <li class:list={['line', 'row', `line--${id}`, `lane--${index + 1}`]} data-line={id}>
           <Rail row={need(starts[index], `The first row of the line "${id}"`)} />
           <label class="line__label t-body">
-            <input class:list={['line__pick', `pick--${index + 1}`]} type="radio" name="line" value={id} />
+            <input class:list={['line__pick', `pick--${index + 1}`]} type="checkbox" name="line" value={id} />
             <span class="line__name">{name}</span>
           </label>
           <ul class="line__skills skills t-small" aria-label={t.skills}>
@@ -54,14 +54,6 @@ const withCommas = (items: readonly string[]): string[] =>
           </ul>
         </li>
       ))}
-      <li class="line line--all row">
-        <Rail row={passRow(lanes)} />
-        <label class="line__label t-body">
-          <input class="line__pick" type="radio" name="line" value={ALL_LINES} checked />
-          <span class="line__name">{t.all}</span>
-          <span class="line__today t-small" data-today data-template={t.today}></span>
-        </label>
-      </li>
     </ul>
   </fieldset>
 
@@ -139,7 +131,13 @@ const withCommas = (items: readonly string[]): string[] =>
       <i class="key__mark" aria-hidden="true"></i>
       {t.key.done}
     </li>
+    <li class="key__item">
+      <i class="key__mark key__mark--shared" aria-hidden="true"></i>
+      {t.key.shared}
+    </li>
   </ul>
+  {/* The script of the page writes the day of the reader here: the marks show the state on that day. */}
+  <p class="map__today t-small" data-today data-template={t.today}></p>
 </main>
 
 <script>

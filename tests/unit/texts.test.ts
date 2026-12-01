@@ -37,7 +37,7 @@ describe('texts of the page', () => {
     });
 
     test(`a sentence ends with a full stop, and a title or a name has none (${locale})`, () => {
-      const sentences = all.filter(([place]) => /\.(text|lead|languages|intro|privacy|description)$/.test(place));
+      const sentences = all.filter(([place]) => /\.(text|lead|offer|intro|privacy|business|description)$/.test(place));
       expect(sentences.length).toBeGreaterThan(20);
       expect(sentences.filter(([, text]) => !text.endsWith('.')).map(([place]) => place)).toEqual([]);
       const labels = all.filter(([place]) => /\.(title|name|place)$/.test(place) || /\.skills\[\d+\]$/.test(place));
@@ -68,6 +68,7 @@ describe('texts of the page', () => {
       const { map, stops } = useDictionary(locale);
       // The place for a value stays a place: the page puts the value in.
       expect(map.today).toContain('%date');
+      expect(dictionaries[locale].foot.business).toMatch(/%name.+%id.+%office.+%register/);
       expect(stops.buddy.text).toContain(`${locale === 'cs' ? 'roce' : 'in'}\u00a02025/26`);
     });
   }

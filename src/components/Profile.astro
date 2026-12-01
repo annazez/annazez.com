@@ -1,14 +1,15 @@
 ---
 /** The one page of the site: the sign, the map and the foot. */
 import '../styles/global.css';
-import Contact from './Contact.astro';
 import Map from './Map.astro';
 import Sign from './Sign.astro';
 import { REPOSITORY } from '../data/site.ts';
 import { useDictionary } from '../i18n/index.ts';
 import { toLocale } from '../i18n/locales.ts';
+import { businessText } from '../lib/profile.ts';
 
-const { sign, foot } = useDictionary(toLocale(Astro.currentLocale));
+const locale = toLocale(Astro.currentLocale);
+const { sign, foot } = useDictionary(locale);
 ---
 
 <a class="skip t-small" href="#map">
@@ -17,17 +18,14 @@ const { sign, foot } = useDictionary(toLocale(Astro.currentLocale));
 <div class="page">
   <Sign />
   <Map />
-  <footer class="foot">
-    {/* A reader at the end of the map gets the two ways to reach the owner again. */}
-    <div class="foot__more">
-      <p class="t-lead">{foot.more}</p>
-      <Contact />
-    </div>
-    <div class="foot__notes t-small">
+  <footer class="foot t-small">
+    {/* The business data that Czech law demands on the website of a self-employed person. */}
+    <p class="foot__business">{businessText(locale)}</p>
+    <div class="foot__notes">
       <p>{foot.privacy}</p>
-      <p>
-        <a href={REPOSITORY}>{foot.source}</a>
-      </p>
+      <a class="foot__source" href={REPOSITORY}>
+        {foot.source}
+      </a>
     </div>
   </footer>
 </div>
