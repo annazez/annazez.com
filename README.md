@@ -7,20 +7,22 @@ Personal site of Anna Zezulka. One page shows her work as the map of a transport
 
 ## Read the map
 
-| Action                 | Input                                                   |
-| ---------------------- | ------------------------------------------------------- |
-| Show one field of work | The mark or the name of a line                          |
-| Show each field again  | "All lines"                                             |
-| Read a stop            | The row of the stop: it opens                           |
-| Link to a stop         | The address with the name of the stop, such as `/#lumi` |
-| Language               | The link above the name (`/` English, `/cs/` Czech)     |
-| Paper                  | The print command of the browser: each stop opens       |
+| Action                  | Input                                                      |
+| ----------------------- | ---------------------------------------------------------- |
+| Show one field of work  | The mark or the name of a line                             |
+| Show two or more fields | The mark or the name of each of those lines                |
+| Show each field again   | The same line again: a second click clears it              |
+| Link to one field       | The address with the name of the line, such as `/?line=it` |
+| Read a stop             | The row of the stop: it opens                              |
+| Link to a stop          | The address with the name of the stop, such as `/#lumi`    |
+| Language                | The link above the name (`/` English, `/cs/` Czech)        |
+| Paper                   | The print command of the browser: each stop opens          |
 
-The map knows the day. A stop that goes on has a ring. A stop with a known end shows how much of its time is over. A finished stop is full. The row "All lines" gives the date and the number of the active stops.
+The map knows the day. A stop that goes on has a ring. A stop with a known end shows how much of its time is over. A finished stop is full. The key under the map gives the date and the number of the active stops.
 
 The page takes the day from the clock of the visitor. Thus the files of the site are the same on each day, and the map is never out of date.
 
-The choice of a line needs no script: the styles of the page do it. Without a script, the map shows each line and each stop, and it does not show the day.
+A line is a switch, and it needs no script: the styles of the page do the work. Without a script, the map shows each line and each stop, and a line still shows only its stops. The address does not keep the selected lines then, and the map does not show the day.
 
 ## For AI agents
 
@@ -62,17 +64,17 @@ src/
   pages/                   the page of each language, the page for a missing address, the files for AI agents
   layouts/Base.astro       the head of each page: the metadata, the font, the structured data
   components/Profile.astro the one page: the sign, the map and the foot
-  components/Sign.astro    the name, the lead and the link to the other language
+  components/Sign.astro    the name, the lead, the offer of collaboration and the link to the other language
   components/Contact.astro the two ways to reach the owner
   components/Map.astro     the lines, the stops and the key of the marks
   components/Rail.astro    the drawing of one row of the map
   data/lines.ts            the lines of the map, in the order of their lanes
   data/stops.ts            each stop: its kind, its dates, its lines and its link
-  data/site.ts             the address of the site, the name, the profile link and the contact address
+  data/site.ts             the address of the site, the name, the profile link, the contact address, the business data
   i18n/en.ts, cs.ts        all texts of the page
   lib/                     pure functions (dates, the rows of the map, typography)
   lib/agents.ts, tools.ts  what the site gives to AI agents: llms.txt, Markdown, JSON, catalogue, JSON-LD, tools
-  scripts/                 the state of today, the stop of the address, the print form, the tools
+  scripts/                 the lines and the stop of the address, the state of today, the print form, the tools
   styles/                  design tokens, reset, type, page, contact, sign, map, print
 wrangler.json              how Cloudflare serves the site
 public/_headers            the security headers of each file of the site
@@ -103,6 +105,7 @@ A stop that goes on has no last month. The map finds the place of a stop from it
 - **Text:** edit `src/i18n/en.ts` and `src/i18n/cs.ts`. Type ordinary spaces only.
 - **A line:** add it to `src/data/lines.ts`, to the two dictionaries, and to `src/styles/tokens.css` and `src/styles/map.css` with its colour. [`docs/design-system.md`](docs/design-system.md) tells how to select the colour.
 - **Contact:** edit `src/data/site.ts` only.
+- **Business data:** edit `BUSINESS` in `src/data/site.ts`. Copy each value from the public register, <https://ares.gov.cz>.
 - **Picture for shared links:** after a change of the sign or of the lines, run `pnpm run share:image`. Then commit the pictures in `public/share/` and `src/data/share-image.json`. An app shows this picture for a link to the site.
 
 ## Design

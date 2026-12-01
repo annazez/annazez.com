@@ -22,10 +22,11 @@ Each fact of the site has one home. All other places read it from there.
 | A stop: its kind, its dates, its lines and its link   | `src/data/stops.ts`                |
 | A text of the page: a title, a place, a text, a skill | `src/i18n/en.ts`, `src/i18n/cs.ts` |
 | The name, the profile link and the contact address    | `src/data/site.ts`                 |
+| The business data of the owner                        | `src/data/site.ts`                 |
 | A colour, the font, a size of the rail                | `src/styles/tokens.css`            |
 | The address of the site                               | `src/data/site.ts`                 |
 
-`src/lib/profile.ts` joins the facts and the words. It gives the lines and the stops of one language, in the order of the map. The page, the files for programs and the tests all read this one list.
+`src/lib/profile.ts` joins the facts and the words. It gives the lines and the stops of one language, in the order of the map. The page, the files for programs and the tests all read this one list. The same file makes the one sentence with the business data, for the foot and for the files for programs.
 
 `src/lib/typeset.ts` adds the non-breaking spaces to each text. A writer types ordinary spaces only.
 
@@ -45,19 +46,27 @@ A line passes each row down to its last stop and ends there. A stop on two or mo
 
 The functions of `src/lib/map.ts` are pure, and unit tests cover each of their lines. A property test tries many maps to break their rules.
 
-## One line
+## The lines as switches
 
-The mark of a line is a radio button. When a reader selects it, the map shows only the stops of that line, and the skills of that field.
+The mark of a line is a checkbox, so a line is a switch. A click selects the line: the map then shows only the stops of that line, and the skills of that field. A second click on the same line clears it, and the map shows each line again.
 
-The styles do this work, with no script. A stop has one class for each of its lanes. One rule with `:has()` hides each stop without the class of the selected lane. The other lines go away, but the marks of a shared stop stay. They show where the line meets the other lines.
+A reader can select two or more lines. The map then shows each stop that is on one of them.
 
-The choice "All lines" shows the full map again. The radio buttons are one group, so the arrow keys go from line to line.
+The styles do this work, with no script. A stop has one class for each of its lanes. One rule with `:has()` hides each stop that has no class of a selected lane. The other lines go away, but the marks of a shared stop stay. They show where a selected line meets the other lines.
+
+The first map had a seventh choice, "All lines", and the lines were radio buttons. A reader then had to find that choice to see the full map again. The owner saw that readers click the selected line again, so the lines became switches (design rule 17).
+
+## The lines in the address
+
+A script keeps the selected lines in the address of the page (`src/scripts/lines.ts`). The address `/?line=it` opens the map with the line "IT" selected, and `/?line=it&line=psychology` selects two lines. So the owner can send a link to the map of one field.
+
+The script writes each click to the address, and it does not add a step to the history of the browser. The link to the other language gets the same lines. A name in the address that is no line selects nothing.
 
 ## The day
 
 The build does not know the day. If it did, the files of the site changed each day, and the check of the live site failed.
 
-The script of the page reads the clock of the reader (`src/scripts/live.ts`). It gives each stop its state from the dates of the stop: planned, active or finished. An active stop with an end also gets the share of its time that is over, and its mark shows the share. The script writes the day and the number of the active stops next to "All lines".
+The script of the page reads the clock of the reader (`src/scripts/live.ts`). It gives each stop its state from the dates of the stop: planned, active or finished. An active stop with an end also gets the share of its time that is over, and its mark shows the share. The script writes the day and the number of the active stops under the key of the marks.
 
 `src/lib/time.ts` holds the rules of the dates as pure functions. A date is a year and a month, or a year only. A stop is active from the first day of its first month to the last day of its last month.
 
@@ -69,6 +78,7 @@ Without the script, a stop without an end is a ring, and each other stop is full
 
 | File           | Job                                                                      |
 | -------------- | ------------------------------------------------------------------------ |
+| `lines.ts`     | Keeps the selected lines in the address of the page, such as `/?line=it` |
 | `live.ts`      | Gives each stop its state today, and writes the day                      |
 | `target.ts`    | Opens the stop that the address names, such as `/#lumi`                  |
 | `print.ts`     | Opens each stop before the browser prints, and closes them again         |
@@ -80,7 +90,9 @@ A stop is a `details` element. The browser opens and closes it, with a click or 
 
 ## The print form
 
-`src/styles/print.css` makes the print form: white paper, one column, each stop open. The script opens the stops before the browser prints, because paper has no click. The print form keeps the line that the reader selected.
+`src/styles/print.css` makes the print form: white paper, one column, each stop open. The script opens the stops before the browser prints, because paper has no click.
+
+The print form keeps the lines that the reader selected, and it does not name the other lines. So the address `/?line=it` prints the record of one field.
 
 ## The files for programs
 
@@ -95,7 +107,9 @@ A stop is a `details` element. The browser opens and closes it, with a click or 
 | JSON-LD in each page                | What the page is: the profile page of a person                |
 | WebMCP tools                        | Actions on the page for an agent in the browser               |
 
-A tool reads the page that the reader sees. One tool, `show_line`, changes the page: it selects a line. Each other tool only reads.
+A tool reads the page that the reader sees. One tool, `show_line`, changes the page: it selects one line and clears each other line. The value `all` clears each line. Each other tool only reads.
+
+The profile as Markdown and as JSON also gives the offer of the owner and her business data, as the page does.
 
 The catalogue lists the profile as JSON, not as Markdown. The rules of ARD know a Markdown file only as an agent skill, and the profile is no skill. The names of the keys in the JSON file are the names in the answers of the tools.
 
