@@ -1,13 +1,12 @@
 import { defineConfig } from 'vitest/config';
 
-/** Unit tests: the pure code in src/lib, the data, the dictionaries, the colours and the checkers of the project. */
+/** Unit tests: the settings and the checkers of the project, and the pure code in src/lib when the site has some. */
 export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.ts'],
     coverage: {
       provider: 'v8',
-      // The pure code has a test for each line and each branch.
-      // The browser tests cover the scripts of the page.
+      // Pure code has a test for each line and each branch, from its first line.
       include: ['src/lib/**/*.ts'],
       thresholds: { 100: true },
       reporter: ['text-summary', 'html'],
