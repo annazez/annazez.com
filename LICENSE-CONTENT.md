@@ -8,10 +8,10 @@ This file applies to the content of this repository. [`LICENSE.md`](LICENSE.md) 
 
 The content is what a reader learns about the owner:
 
-- the texts of the page in all languages (`src/i18n/`),
-- the facts of the map: the lines, the stops and their dates (`src/data/lines.ts`, `src/data/stops.ts`),
+- the texts of the page in all languages,
+- the facts of the life and the work of the owner, and their dates,
 - the name and the contact data of the owner (`src/data/site.ts`),
-- the pictures of the page for shared links (`public/share/`).
+- the pictures of the page.
 
 A source file can hold content and program code together. In such a file, the texts and the values are content, and the code around them is program code.
 
@@ -28,7 +28,7 @@ A summary without legal effect:
 
 ## Your own site
 
-The program code has a different licence, and you can use it for your own site: [`LICENSE.md`](LICENSE.md) gives the conditions. Put your own lines, stops and texts in the place of the content. Do not publish a page that says that the work of the owner is your work.
+The program code has a different licence, and you can use it for your own site: [`LICENSE.md`](LICENSE.md) gives the conditions. Put your own facts and texts in the place of the content. Do not publish a page that says that the work of the owner is your work.
 
 ## Other uses
 
@@ -38,9 +38,8 @@ For each other use, get a permission from the author first. Open an issue in the
 
 This licence does not apply to the material of other parties:
 
-- The Atkinson Hyperlegible Next typeface of the Braille Institute of America has the SIL Open Font License 1.1.
 - The tools and the structure of the repository come from [Fajnovka](https://github.com/annazez/fajnovka), Copyright © 2026 Anna Zezulka, Richard Albrecht and Jakub Dedek. They have the European Union Public Licence 1.2, as the program code of this repository has.
-- The names of organisations, programmes and products belong to their owners. The map names them to say where the owner worked or studied.
+- The names of organisations, programmes and products belong to their owners. The page names them to say where the owner worked or studied.
 
 ## Full text of the licence
 

@@ -1,19 +1,16 @@
 ---
-import Profile from '../components/Profile.astro';
-import { useDictionary } from '../i18n/index.ts';
-import Base from '../layouts/Base.astro';
-import { profileJsonLd, profileMd } from '../lib/agents.ts';
-
-const { meta } = useDictionary('en');
+/** The empty sheet. The owner adds one brick at a time, and docs/decisions.md gives the reason of each brick. */
+import { NAME } from '../data/site.ts';
 ---
 
-<Base
-  locale="en"
-  title={meta.title}
-  description={meta.description}
-  path="/"
-  data={profileJsonLd('en')}
-  markdown={profileMd('en')}
->
-  <Profile />
-</Base>
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{NAME}</title>
+    {/* The icon is empty too. Without this line, each browser asks for /favicon.ico and reports an error. */}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body></body>
+</html>

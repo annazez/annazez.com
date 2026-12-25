@@ -1,0 +1,6 @@
+# css-what 7 and domutils 3 have known vulnerabilities. SVGO and postcss-html still ask for them.
+# These lines give them the next versions. Remove a line when its package asks for a safe version.
+overrides:
+  svgo>css-select: ^7.0.0
+  svgo>css-what: ^8.1.0
+  postcss-html>htmlparser2: ^12.0.0

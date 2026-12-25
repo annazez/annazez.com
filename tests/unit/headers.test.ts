@@ -83,9 +83,9 @@ describe('the Worker of Cloudflare (wrangler.json)', () => {
     expect(config.preview_urls).toBe(false);
   });
 
-  test('it runs no code: the site is the files of the build, and an address without a file gets the page for it', () => {
+  test('it runs no code: the site is the files of the build, and an address without a file gets the answer 404', () => {
     expect(config).not.toHaveProperty('main');
-    expect(config.assets).toEqual({ directory: './dist', not_found_handling: '404-page' });
+    expect(config.assets).toEqual({ directory: './dist', not_found_handling: 'none' });
   });
 
   test('the deploy tool sends no usage data', () => {

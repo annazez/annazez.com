@@ -7,10 +7,9 @@ body:
     attributes:
       label: Where is the problem?
       options:
-        - The map (lines and stops)
+        - The page
         - The content (a fact or a text)
         - A barrier (keyboard, screen reader, contrast, zoom)
-        - Files for AI agents
         - Documentation
         - Tests or automation
     validations:
@@ -19,10 +18,10 @@ body:
     id: steps
     attributes:
       label: Steps
-      description: The steps that show the problem. Give the address, and the name of the line or the stop.
+      description: The steps that show the problem. Give the address.
       placeholder: |
-        1. Open https://annazez.com/cs/
-        2. Select the line "IT"
+        1. Open https://annazez.com on a phone
+        2. Turn the phone on its side
     validations:
       required: true
   - type: textarea
