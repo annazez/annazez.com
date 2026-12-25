@@ -1,6 +1,10 @@
 ---
-/** The empty sheet. The owner adds one brick at a time, and docs/decisions.md gives the reason of each brick. */
+/** The sheet. The owner adds one brick at a time, and docs/decisions.md gives the reason of each brick. */
+import { Font } from 'astro:assets';
+
 import { NAME } from '../data/site.ts';
+import '../styles/tokens.css';
+import '../styles/page.css';
 ---
 
 <!doctype html>
@@ -9,8 +13,13 @@ import { NAME } from '../data/site.ts';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{NAME}</title>
-    {/* The icon is empty too. Without this line, each browser asks for /favicon.ico and reports an error. */}
+    {/* The icon is empty. Without this line, each browser asks for /favicon.ico and reports an error. */}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Font cssVariable="--font-inter" preload />
   </head>
-  <body></body>
+  <body>
+    <main class="sheet">
+      <h1 class="name">{NAME}</h1>
+    </main>
+  </body>
 </html>

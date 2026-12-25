@@ -1,6 +1,7 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 
-import { SITE } from './src/data/site.ts';
+import { writeFont } from './scripts/font.ts';
+import { NAME, SITE } from './src/data/site.ts';
 
 export default defineConfig({
   site: SITE,
@@ -24,6 +25,19 @@ export default defineConfig({
       ],
     },
   },
+  fonts: [
+    {
+      provider: fontProviders.local(),
+      name: 'Inter',
+      cssVariable: '--font-inter',
+      // The name waits a tenth of a second for its typeface, so a usual network never shows a different one first.
+      // On a slow network the typeface of the system stands in. On a device of Apple that is San Francisco.
+      display: 'fallback',
+      fallbacks: ['system-ui', 'sans-serif'],
+      optimizedFallbacks: false,
+      options: { variants: [{ src: [await writeFont(NAME)], weight: 300, style: 'normal' }] },
+    },
+  ],
   // The site has no Markdown pages. The default highlighter writes inline styles, and the content policy forbids them.
   markdown: { syntaxHighlight: false },
 });

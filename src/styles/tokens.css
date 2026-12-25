@@ -1,0 +1,11 @@
+/*
+ * The one home of each colour and each size. docs/decisions.md gives the reason of each value.
+ * A size grows with the width of the screen. One line holds for a phone and for a computer: no device is an exception.
+ */
+
+:root {
+  --paper: #fff;
+  --ink: #000;
+  --name: clamp(2rem, 1.5rem + 3vw, 6rem); /* the letters of the name */
+  --edge: clamp(1.75rem, 1.2rem + 3.7vw, 7rem); /* from the edge of the screen to the ink */
+}
