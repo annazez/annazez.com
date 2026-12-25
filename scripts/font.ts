@@ -5,13 +5,17 @@
  * `astro.config.ts` cuts the font each time that the site is built, so a new text brings its letters with it.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import subsetFont from 'subset-font';
 
 const INTER = fileURLToPath(import.meta.resolve('inter-ui/variable/InterVariable.woff2'));
-const CUT = fileURLToPath(new URL('../.astro/inter-light.woff2', import.meta.url));
+const ROOT = new URL('../', import.meta.url);
+/**
+ * The cut font, in a folder that git does not keep. The path starts at the root of the project. Astro makes a hash of it
+ * for the name of the typeface, so a full path gives other bytes to the page on each machine.
+ */
+const CUT = './.astro/inter-light.woff2';
 
 /** The axes of Inter: the light weight that the owner chose, and the shapes that Inter has for a large text. */
 const LIGHT = { wght: 268, opsz: 32 };
@@ -28,9 +32,10 @@ export async function cutFont(text: string): Promise<Buffer> {
   });
 }
 
-/** Writes the font to a file that git does not keep, and gives its path. */
+/** Writes the font to its file, and gives the path from the root of the project. */
 export async function writeFont(text: string): Promise<string> {
-  await mkdir(dirname(CUT), { recursive: true });
-  await writeFile(CUT, await cutFont(text));
+  const file = new URL(CUT, ROOT);
+  await mkdir(new URL('./', file), { recursive: true });
+  await writeFile(file, await cutFont(text));
   return CUT;
 }
