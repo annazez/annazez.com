@@ -17,7 +17,7 @@ The site is about the owner. So the owner alone decides each part of the design 
 
 | Role | Who | What the role does |
 | --- | --- | --- |
-| Owner and maintainer | Anna Zezulka ([@annazez](https://github.com/annazez)) | Decides, reviews each pull request and merges it. Approves each change of the rules, the legal texts and the settings of the repository. Keeps the accounts of the project: the repository at GitHub, and the site and the domains at Cloudflare |
+| Owner and maintainer | Anna Zezulka ([@annazez](https://github.com/annazez)) | Decides, reviews each pull request and merges it. Rule 14 of [`AGENTS.md`](AGENTS.md) has the one exception. Approves each change of the rules, the legal texts and the settings of the repository. Keeps the accounts of the project: the repository at GitHub, and the site and the domains at Cloudflare |
 | Contributor | Each person or AI agent with a pull request | Obeys `AGENTS.md` and `CONTRIBUTING.md`, and keeps the copyright of the contribution |
 
 A maintainer has these tasks:

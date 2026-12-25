@@ -78,6 +78,8 @@ If a check fails, repair the cause. Do not make a check weaker to make it pass.
 
 A maintainer reads each pull request before the merge. The review is on GitHub, in the pull request. A person reads each change of an AI agent in the same way.
 
+There is one exception. An AI agent of the owner merges its own technical change that no visitor can see, as rule 14 of [`AGENTS.md`](AGENTS.md) tells.
+
 The reviewer checks these things:
 
 1. The change solves the problem that the pull request names, and it is the smallest change that does so.
