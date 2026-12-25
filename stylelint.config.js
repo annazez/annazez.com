@@ -13,7 +13,13 @@ export default {
     // A limit can use a different unit: a size can grow with the screen between two sizes in rem.
     'unit-disallowed-list': [
       ['px', 'pt', 'pc', 'cm', 'mm', 'in', 'vw', 'vh', 'vmin', 'vmax', 'dvw', 'dvh', 'svw', 'svh', 'lvw', 'lvh'],
-      { ignoreFunctions: LIMIT_FUNCTIONS, ignoreMediaFeatureNames: { px: MEDIA_SIZES } },
+      {
+        ignoreFunctions: LIMIT_FUNCTIONS,
+        ignoreMediaFeatureNames: { px: MEDIA_SIZES },
+        // The sheet is as high as the screen, and no size in rem can say that. `svh` is the screen with all bars of
+        // the browser on it, so a bar never covers the name.
+        ignoreProperties: { svh: ['min-height'] },
+      },
     ],
     // A colour has one home: src/styles/tokens.css. Each other file uses the name of its role.
     'color-no-hex': true,
