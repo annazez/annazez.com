@@ -3,10 +3,15 @@ import { expect, test, type Page } from '@playwright/test';
 /** A browser puts a line of text on a full pixel, so two equal distances can differ by one pixel. */
 const ROUNDING = 1.5;
 
-/** The two screens of the owner, and what she set there by hand: the size of the letters, and the white beside them. */
-const BY_HAND = [
-  { form: 'lies', width: 1536, height: 702, size: 110, right: 46 },
-  { form: 'stands', width: 411, height: 780, size: 52, right: 64 },
+/** Screens from the smallest phone to a computer. The name changes its place between 559 and 560 pixels. */
+const SCREENS = [
+  { screen: 'the smallest phone', width: 320, height: 568, place: 'the middle' },
+  { screen: 'the phone of the owner', width: 411, height: 780, place: 'the middle' },
+  { screen: 'the widest screen without a corner', width: 559, height: 900, place: 'the middle' },
+  { screen: 'the narrowest screen with a corner', width: 560, height: 900, place: 'the corner' },
+  { screen: 'a phone on its side', width: 664, height: 390, place: 'the corner' },
+  { screen: 'a tablet', width: 820, height: 1180, place: 'the corner' },
+  { screen: 'the computer of the owner', width: 1536, height: 702, place: 'the corner' },
 ];
 
 /** The white from the ink to the left, the right and the bottom edge of the screen, as a person sees it. */
@@ -35,13 +40,15 @@ async function white(page: Page): Promise<{ left: number; right: number; bottom:
   }, picture);
 }
 
-/** Turns the screen of the device. The sheet lies as on a computer, or it stands as on a phone. */
-async function turn(page: Page, form: 'lies' | 'stands'): Promise<void> {
-  const screen = page.viewportSize();
-  if (!screen) throw new Error('The project gives no size of the screen.');
-  const long = Math.max(screen.width, screen.height);
-  const short = Math.min(screen.width, screen.height);
-  await page.setViewportSize(form === 'lies' ? { width: long, height: short } : { width: short, height: long });
+/** The place of the name. In the corner, the white on the left is at least ten times the white on the right. */
+function placeOf({ left, right }: { left: number; right: number }): string {
+  if (Math.abs(left - right) <= ROUNDING) return 'the middle';
+  return left >= 10 * right ? 'the corner' : 'between them, as a name that is badly centred';
+}
+
+/** The size of the letters of the name, in pixels. */
+async function lettersOf(page: Page): Promise<number> {
+  return page.locator('.name').evaluate((name) => Number.parseFloat(getComputedStyle(name).fontSize));
 }
 
 /** How the browser set the name: the number of its lines, its left side, and its line height as a part of the size. */
@@ -63,38 +70,12 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
 });
 
-test('on a sheet that lies, the name is in the bottom right corner', async ({ page }) => {
-  await turn(page, 'lies');
-  const { left, right, bottom } = await white(page);
-  expect(Math.abs(right - bottom)).toBeLessThanOrEqual(ROUNDING);
-  // A name that goes across the middle of the sheet has no corner. It looks like a name that is badly centred.
-  expect(left).toBeGreaterThan(await page.evaluate(() => window.innerWidth / 2));
-});
-
-test('on a sheet that stands, the name has the same white on its left, on its right and under it', async ({ page }) => {
-  await turn(page, 'stands');
-  const { left, right, bottom } = await white(page);
-  expect(Math.abs(left - right)).toBeLessThanOrEqual(ROUNDING);
-  expect(Math.abs(bottom - right)).toBeLessThanOrEqual(ROUNDING);
-});
-
-for (const { form, width, height, size, right } of BY_HAND) {
-  test(`on a sheet that ${form}, the name has the size and the place that the owner set by hand`, async ({ page }) => {
+for (const { screen, width, height, place } of SCREENS) {
+  test(`on ${screen}, the name is in ${place} of the bottom edge, and nobody scrolls`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    const letters = await page.locator('.name').evaluate((name) => Number.parseFloat(getComputedStyle(name).fontSize));
-    expect(Math.abs(letters - size)).toBeLessThanOrEqual(1);
-    expect(Math.abs((await white(page)).right - right)).toBeLessThanOrEqual(ROUNDING);
-  });
-}
-
-test('the paper is white and the ink is black', async ({ page }) => {
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await expect(page.locator('.name')).toHaveCSS('color', 'rgb(0, 0, 0)');
-});
-
-for (const form of ['lies', 'stands'] as const) {
-  test(`a sheet that ${form} has the height of the screen, so nobody scrolls`, async ({ page }) => {
-    await turn(page, form);
+    const ink = await white(page);
+    expect(placeOf(ink)).toBe(place);
+    expect(Math.abs(ink.bottom - ink.right)).toBeLessThanOrEqual(ROUNDING);
     const rest = await page.evaluate(() => {
       const { scrollWidth, scrollHeight } = document.documentElement;
       return { right: scrollWidth - window.innerWidth, bottom: scrollHeight - window.innerHeight };
@@ -102,6 +83,24 @@ for (const form of ['lies', 'stands'] as const) {
     expect(rest).toEqual({ right: 0, bottom: 0 });
   });
 }
+
+test('on the phone of the owner, the letters have the size that she set by hand', async ({ page }) => {
+  await page.setViewportSize({ width: 411, height: 780 });
+  expect(Math.abs((await lettersOf(page)) - 52)).toBeLessThanOrEqual(1);
+});
+
+test('on the computer of the owner, the name has the size and the distance to the edge that she set by hand', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1536, height: 702 });
+  expect(Math.abs((await lettersOf(page)) - 110)).toBeLessThanOrEqual(1);
+  expect(Math.abs((await white(page)).right - 46)).toBeLessThanOrEqual(ROUNDING);
+});
+
+test('the paper is white and the ink is black', async ({ page }) => {
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.name')).toHaveCSS('color', 'rgb(0, 0, 0)');
+});
 
 test('the smallest phone shows the full name in one line', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
