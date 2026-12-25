@@ -39,6 +39,7 @@ For each other use, get a permission from the author first. Open an issue in the
 This licence does not apply to the material of other parties:
 
 - The tools and the structure of the repository come from [Fajnovka](https://github.com/annazez/fajnovka), Copyright © 2026 Anna Zezulka, Richard Albrecht and Jakub Dedek. They have the European Union Public Licence 1.2, as the program code of this repository has.
+- The typeface is [Inter](https://github.com/rsms/inter), Copyright 2016 The Inter Project Authors. It has the SIL Open Font License 1.1. The site uses a small cut of it, and the font file keeps the copyright and the licence.
 - The names of organisations, programmes and products belong to their owners. The page names them to say where the owner worked or studied.
 
 ## Full text of the licence

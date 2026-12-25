@@ -1,0 +1,39 @@
+/* The sheet has the height of the screen. The name stands at its bottom edge, in the middle or in the right corner. */
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-inter);
+}
+
+.sheet {
+  box-sizing: border-box;
+  display: grid;
+  grid-template: 1fr auto auto / minmax(0, 1fr) auto minmax(0, var(--beside));
+  min-height: 100svh;
+  padding: var(--edge);
+}
+
+/* An empty square under the white on the right of the name. It makes the white under the name as high as that is wide. */
+.sheet::after {
+  grid-area: 3 / 3;
+  width: 100%;
+  aspect-ratio: 1;
+  content: '';
+}
+
+.name {
+  grid-area: 2 / 2;
+  font-size: var(--name);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-align: center;
+
+  /*
+   * A letter has white around it, and that white is not a part of the distance to the edge. A capital letter of Inter
+   * is 0.7275 em high, in the middle of its line. The last letter has 0.063 em at its right side, less the spacing.
+   */
+  margin: calc((0.7275em - 1lh) / 2) -0.043em calc((0.7275em - 1lh) / 2) -0.01em;
+}

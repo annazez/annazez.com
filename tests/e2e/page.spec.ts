@@ -4,12 +4,14 @@ import { expect, test } from '@playwright/test';
 import { NAME } from '../../src/data/site.ts';
 import { watchPage } from './support.ts';
 
-test('the page is an empty sheet: it has a title and nothing else', async ({ page }) => {
+test('the sheet has the name of the owner and nothing else', async ({ page }) => {
   const { problems } = watchPage(page);
   const answer = await page.goto('/');
   expect(answer?.status()).toBe(200);
   await expect(page).toHaveTitle(NAME);
-  await expect(page.locator('body')).toBeEmpty();
+  await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(NAME);
+  // The main part and the heading. A new thing on the sheet needs a row in docs/decisions.md first.
+  await expect(page.locator('body *')).toHaveCount(2);
   expect(problems).toEqual([]);
 });
 

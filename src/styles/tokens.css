@@ -1,0 +1,26 @@
+/*
+ * The one home of each colour and each size. docs/decisions.md gives the reason of each value.
+ * A size grows with the width of the screen, so no device is an exception.
+ */
+
+:root {
+  --paper: #fff;
+  --ink: #000;
+
+  /* A narrow screen, such as a phone in portrait. The owner set letters of 52 px on a screen of 411 px. */
+  --name: max(2.25rem, 0.75rem + 9.7vw); /* the letters of the name */
+  --edge: 1.25rem; /* the least white between the ink and the edge of the screen */
+  --beside: 1fr; /* more white on the right of the name: as much as on its left, so the name is in the middle */
+}
+
+/*
+ * A screen with room for a corner. The white on the left of the name is at least ten times the white on its right.
+ * With less, the name looks badly centred. The owner set 110 px and 46 px on a screen of 1536 px.
+ */
+@media (min-width: 35rem) {
+  :root {
+    --name: min(1.5rem + 5.6vw, 10rem);
+    --edge: min(0.5rem + 2.5vw, 4.5rem);
+    --beside: 0;
+  }
+}

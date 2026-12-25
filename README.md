@@ -18,13 +18,14 @@ On 25 December 2026 the owner removed the old site. The page became an empty she
 
 ```sh
 pnpm install
-pnpm run dev        # http://localhost:4321
-pnpm run check      # format, types, code, styles, writing rules and licences
-pnpm run test:unit  # tests of the settings, the checkers and the pure code
-pnpm run build      # static site in dist/
-pnpm run test:e2e   # browser tests on a phone and on a computer; run build first
-pnpm test           # all automated tests: test:unit, build and test:e2e
-pnpm run test:live  # after build: the live site gives each file of the build, byte for byte
+pnpm run dev              # http://localhost:4321
+pnpm run check            # format, types, code, styles, writing rules and licences
+pnpm run test:unit        # tests of the settings, the checkers and the pure code
+pnpm run build            # static site in dist/
+pnpm run test:e2e         # browser tests on a phone and on a computer; run build first
+pnpm run test:lighthouse  # the scores of Lighthouse; it builds the site first
+pnpm test                 # all automated tests: test:unit, build and test:e2e
+pnpm run test:live        # after build: the live site gives each file of the build, byte for byte
 ```
 
 Node 22.23.4 or later is necessary (Astro 7).
@@ -34,9 +35,12 @@ Node 22.23.4 or later is necessary (Astro 7).
 ```text
 src/pages/index.astro      the page
 src/data/site.ts           the address of the site and the name of its owner
+src/styles/tokens.css      each colour and each size
+src/styles/page.css        the layout of the page
 public/_headers            the security headers of each file of the site
 wrangler.json              how Cloudflare serves the site
-scripts/                   the checkers of the project, the settings of the repository
+scripts/font.ts            cuts the typeface: one weight, and only the letters of the page
+scripts/                   also the checkers of the project, and the settings of the repository
 tests/unit/                Vitest tests
 tests/e2e/                 Playwright tests
 docs/                      the documents of the project
