@@ -20,7 +20,7 @@ Run these commands before you push. CI runs the same commands.
 | File | What it keeps |
 | --- | --- |
 | `tests/e2e/page.spec.ts` | What is on the page, WCAG 2.2 (levels A and AA, with axe), no cookies, the answer 404 |
-| `tests/e2e/name.spec.ts` | The place of the name (measured in a picture of the page), its colours, and its lines on a small phone and with large letters |
+| `tests/e2e/name.spec.ts` | The place of the name on a screen that lies and on a screen that stands (measured in a picture of the page). Its size, its colours, and its lines on a small phone and with large letters |
 | `tests/e2e/fonts.spec.ts` | Each letter comes from the font of the project. The page loads one font, from the site itself |
 | `tests/e2e/policy.spec.ts` | The content policy stops scripts and styles from outside the build, and HTML from a string |
 | `tests/unit/devices.test.ts` | Each browser test runs on a phone and on a computer, also in CI |
@@ -93,3 +93,4 @@ Each fault that a person or a scanner found has a gate. The table keeps the less
 | The check of the commit messages failed on the first push | The first repository of the project named its objects with SHA-256. The name that means "no commit" has 64 zeros there, and the workflow knew 40 zeros only | `ci.yml` takes a row of zeros of each length |
 | A browser reported an error on the empty page | A page without an icon makes each browser ask for `/favicon.ico`, and the site does not have that file | `page.spec.ts`: the page names its icon, and the file exists |
 | Cloudflare did not build the first push | The first repository of the project named its objects with SHA-256, and the builder of Cloudflare fetches into a repository with SHA-1 names | The repository has SHA-1 names now. The check "Workers Builds" of each commit shows a build that fails, and `live.yml` fails when the live site is not the build of `main` |
+| The name in the corner of a phone looked like a name that is badly centred | The name took two thirds of the width, so the eye saw no corner | `name.spec.ts`: on a screen that lies, no ink is in the left half. On a screen that stands, the white is the same on three sides |

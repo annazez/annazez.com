@@ -6,14 +6,18 @@ Each brick of the page has one row here: the piece, its reason and its gate. The
 
 On 25 December 2026 the owner compared the choices in pairs, without their names. In each of the four rounds, one choice won against all others. No answer contradicted another one.
 
+Then she set the size and the place of the name by hand, on her computer and on her phone. She did it two times on each of them: from a small value and from a large value. The mean of the two counts.
+
 | Date | Piece | Reason | Gate |
 | --- | --- | --- | --- |
 | 25 December 2026 | The name of the owner, and nothing else | A visiting card starts with a name. A finished design hides which part of it is wrong, so the sheet gets one part at a time | `page.spec.ts`: the page has the name and nothing else |
 | 25 December 2026 | The typeface Inter | It won against IBM Plex Sans, Figtree, Overused Grotesk and Mona Sans. It is the free typeface that is nearest to San Francisco, and San Francisco is a favourite of the owner | `fonts.spec.ts`: each letter comes from the font of the project |
 | 25 December 2026 | White paper and black ink | They won against black paper, blue ink and a blueprint. A colour is free for the works: each work can bring its own | `name.spec.ts`: the colours of the paper and of the ink |
 | 25 December 2026 | The light weight, 268 | It won against 399, 529 and 770. A thin line on much white is calm | `font.test.ts`: the font has this one weight |
-| 25 December 2026 | The bottom right corner | It won against the bottom left, the top left and the centre. A technical drawing has the name of its author there | `name.spec.ts`: the ink has the same distance to both edges |
-| Open | The size of the name, and its distance to the edge | The values of the comparison. The owner sets them by hand next | `name.spec.ts`: one line on the smallest phone, and two lines with letters of double size |
+| 25 December 2026 | The bottom right corner, on a sheet that lies as on a computer | It won against the bottom left, the top left and the centre. A technical drawing has its title block there | `name.spec.ts`: the same white on the right of the ink and under it, and no ink in the left half |
+| 25 December 2026 | The middle of the bottom edge, on a sheet that stands as on a phone | The idea of the owner. The name takes two thirds of the width there, so a name in the corner looked like a name that is badly centred. By hand she also moved it as far from the corner as possible, two times out of two, and that place is the middle | `name.spec.ts`: the same white on the left of the ink, on its right and under it |
+| 25 December 2026 | The size of the name: 110 px on her computer and 52 px on her phone. The distance to the edge on the computer: 46 px | She set them by hand. The size grows with the width of the screen, so each other screen gets the same proportions | `name.spec.ts`: the size and the place on her two screens, one line on the smallest phone, and two lines with letters of double size |
+| 25 December 2026 | The usual letters a and l of Inter | They won against an a with one bowl and an l with a tail | `font.test.ts`: the font has no other form of a letter |
 
 ## The way of work
 

@@ -1,11 +1,22 @@
 /*
  * The one home of each colour and each size. docs/decisions.md gives the reason of each value.
- * A size grows with the width of the screen. One line holds for a phone and for a computer: no device is an exception.
+ * A size grows with the width of the screen, so no device is an exception. The sheet has two forms: it lies as on a
+ * computer, or it stands as on a phone.
  */
 
 :root {
   --paper: #fff;
   --ink: #000;
-  --name: clamp(2rem, 1.5rem + 3vw, 6rem); /* the letters of the name */
-  --edge: clamp(1.75rem, 1.2rem + 3.7vw, 7rem); /* from the edge of the screen to the ink */
+
+  /* A sheet that lies. The owner set both sizes by hand: 110 px and 46 px on a screen of 1536 px. */
+  --name: clamp(3rem, 1.5rem + 5.6vw, 10rem); /* the letters of the name */
+  --edge: clamp(1.25rem, 0.5rem + 2.5vw, 4.5rem); /* from the edge of the screen to the ink */
+}
+
+/* A sheet that stands. The owner set 52 px on a phone of 411 px. */
+@media (orientation: portrait) {
+  :root {
+    --name: clamp(2.25rem, 0.75rem + 9.7vw, 8rem);
+    --edge: 1.25rem; /* the least white beside the name; page.css makes the rest of it */
+  }
 }

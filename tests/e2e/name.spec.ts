@@ -3,8 +3,14 @@ import { expect, test, type Page } from '@playwright/test';
 /** A browser puts a line of text on a full pixel, so two equal distances can differ by one pixel. */
 const ROUNDING = 1.5;
 
-/** The distances from the ink to the right and to the bottom edge of the screen, as a person sees them. */
-async function corner(page: Page): Promise<{ right: number; bottom: number }> {
+/** The two screens of the owner, and what she set there by hand: the size of the letters, and the white beside them. */
+const BY_HAND = [
+  { form: 'lies', width: 1536, height: 702, size: 110, right: 46 },
+  { form: 'stands', width: 411, height: 780, size: 52, right: 64 },
+];
+
+/** The white from the ink to the left, the right and the bottom edge of the screen, as a person sees it. */
+async function white(page: Page): Promise<{ left: number; right: number; bottom: number }> {
   const picture = (await page.screenshot()).toString('base64');
   return page.evaluate(async (data) => {
     const bytes = Uint8Array.from(atob(data), (byte) => byte.charCodeAt(0));
@@ -15,16 +21,27 @@ async function corner(page: Page): Promise<{ right: number; bottom: number }> {
     context.drawImage(bitmap, 0, 0);
     // Four numbers for each pixel: red, green, blue and alpha. The ink is black, so its red is low.
     const pixels = context.getImageData(0, 0, width, height).data;
-    let right = 0;
-    let bottom = 0;
+    let first = width;
+    let last = 0;
+    let lowest = 0;
     for (let pixel = 0; pixel < width * height; pixel += 1) {
       if ((pixels[pixel * 4] ?? 255) > 127) continue;
-      right = Math.max(right, (pixel % width) + 1);
-      bottom = Math.floor(pixel / width) + 1;
+      first = Math.min(first, pixel % width);
+      last = Math.max(last, (pixel % width) + 1);
+      lowest = Math.floor(pixel / width) + 1;
     }
     const scale = width / window.innerWidth;
-    return { right: (width - right) / scale, bottom: (height - bottom) / scale };
+    return { left: first / scale, right: (width - last) / scale, bottom: (height - lowest) / scale };
   }, picture);
+}
+
+/** Turns the screen of the device. The sheet lies as on a computer, or it stands as on a phone. */
+async function turn(page: Page, form: 'lies' | 'stands'): Promise<void> {
+  const screen = page.viewportSize();
+  if (!screen) throw new Error('The project gives no size of the screen.');
+  const long = Math.max(screen.width, screen.height);
+  const short = Math.min(screen.width, screen.height);
+  await page.setViewportSize(form === 'lies' ? { width: long, height: short } : { width: short, height: long });
 }
 
 /** How the browser set the name: the number of its lines, its left side, and its line height as a part of the size. */
@@ -46,27 +63,45 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
 });
 
-test('the name is in the bottom right corner, and its ink has the same distance to both edges', async ({ page }) => {
-  const { right, bottom } = await corner(page);
-  const edge = await page
-    .locator('.sheet')
-    .evaluate((sheet) => Number.parseFloat(getComputedStyle(sheet).paddingRight));
-  expect(Math.abs(right - edge)).toBeLessThanOrEqual(ROUNDING);
-  expect(Math.abs(bottom - edge)).toBeLessThanOrEqual(ROUNDING);
+test('on a sheet that lies, the name is in the bottom right corner', async ({ page }) => {
+  await turn(page, 'lies');
+  const { left, right, bottom } = await white(page);
+  expect(Math.abs(right - bottom)).toBeLessThanOrEqual(ROUNDING);
+  // A name that goes across the middle of the sheet has no corner. It looks like a name that is badly centred.
+  expect(left).toBeGreaterThan(await page.evaluate(() => window.innerWidth / 2));
 });
+
+test('on a sheet that stands, the name has the same white on its left, on its right and under it', async ({ page }) => {
+  await turn(page, 'stands');
+  const { left, right, bottom } = await white(page);
+  expect(Math.abs(left - right)).toBeLessThanOrEqual(ROUNDING);
+  expect(Math.abs(bottom - right)).toBeLessThanOrEqual(ROUNDING);
+});
+
+for (const { form, width, height, size, right } of BY_HAND) {
+  test(`on a sheet that ${form}, the name has the size and the place that the owner set by hand`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const letters = await page.locator('.name').evaluate((name) => Number.parseFloat(getComputedStyle(name).fontSize));
+    expect(Math.abs(letters - size)).toBeLessThanOrEqual(1);
+    expect(Math.abs((await white(page)).right - right)).toBeLessThanOrEqual(ROUNDING);
+  });
+}
 
 test('the paper is white and the ink is black', async ({ page }) => {
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(page.locator('.name')).toHaveCSS('color', 'rgb(0, 0, 0)');
 });
 
-test('the sheet has the height of the screen, so nobody scrolls', async ({ page }) => {
-  const rest = await page.evaluate(() => {
-    const { scrollWidth, scrollHeight } = document.documentElement;
-    return { right: scrollWidth - window.innerWidth, bottom: scrollHeight - window.innerHeight };
+for (const form of ['lies', 'stands'] as const) {
+  test(`a sheet that ${form} has the height of the screen, so nobody scrolls`, async ({ page }) => {
+    await turn(page, form);
+    const rest = await page.evaluate(() => {
+      const { scrollWidth, scrollHeight } = document.documentElement;
+      return { right: scrollWidth - window.innerWidth, bottom: scrollHeight - window.innerHeight };
+    });
+    expect(rest).toEqual({ right: 0, bottom: 0 });
   });
-  expect(rest).toEqual({ right: 0, bottom: 0 });
-});
+}
 
 test('the smallest phone shows the full name in one line', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
