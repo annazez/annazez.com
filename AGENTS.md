@@ -38,6 +38,7 @@ On 25 December 2026 the owner removed the old site. The page became an empty she
 11. Use only packages with a licence that `scripts/licences.ts` accepts.
 12. Give each GitHub action a full commit hash. Give each job only the permissions that it needs.
 13. Write code, comments, documents and commit messages in English, as [`docs/writing.md`](docs/writing.md) tells you.
+14. An AI agent of the owner merges its own technical change if no visitor sees it and all checks pass. Each other change waits for the yes of the owner. This includes a rule, a legal text and a setting of the repository.
 
 The owner can change each rule at any time. Change this file in the same pull request, and give the reason there.
 

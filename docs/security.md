@@ -51,7 +51,7 @@ Data crosses a boundary at each row of this table. The site does not trust what 
 | A change with a weakness reaches the `main` branch | CodeQL, Semgrep, the strictest TypeScript, ESLint and the tests run for each change. `ci-ok` and `security-ok` pass only if all jobs pass |
 | A workflow gives a token to code of a stranger | No workflow uses `pull_request_target`, and each job names its permissions. No job keeps its credentials. `zizmor` and `actionlint` check each workflow file |
 | The host changes a page on its way to a visitor | `live.yml` compares each file of the live site with the build |
-| A person changes the page to say a false thing about the owner | Only the owner can merge a change. The rule of the `main` branch asks for a pull request and the two checks |
+| A person changes the page to say a false thing about the owner | Only the account of the owner can merge a change. An AI agent that uses this account merges only a change that no visitor can see. The rule of the `main` branch asks for a pull request and the two checks |
 
 ## Design principles
 
