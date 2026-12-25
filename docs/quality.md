@@ -11,6 +11,7 @@ Run these commands before you push. CI runs the same commands.
 | `pnpm run check` | Format (Prettier), types (TypeScript, strictest), code (ESLint), styles (Stylelint), writing rules, licences of the packages |
 | `pnpm run test:unit` | The settings and the checkers of the project. Pure code in `src/lib` has a test for each line and each branch |
 | `pnpm run build`, then `pnpm run test:e2e` | The page in three browser engines, on a phone and on a computer |
+| `pnpm run test:lighthouse` | The scores of Lighthouse, as a phone and as a computer. Each score must be 100. The command builds the site first |
 | `pnpm test` | All automated tests in one command: the unit tests, the build and the browser tests |
 | `pnpm run build`, then `pnpm run test:live` | The live site: it gives each file of the build, byte for byte. CI runs this check each Monday |
 
@@ -19,8 +20,11 @@ Run these commands before you push. CI runs the same commands.
 | File | What it keeps |
 | --- | --- |
 | `tests/e2e/page.spec.ts` | What is on the page, WCAG 2.2 (levels A and AA, with axe), no cookies, the answer 404 |
+| `tests/e2e/name.spec.ts` | The place of the name (measured in a picture of the page), its colours, and its lines on a small phone and with large letters |
+| `tests/e2e/fonts.spec.ts` | Each letter comes from the font of the project. The page loads one font, from the site itself |
 | `tests/e2e/policy.spec.ts` | The content policy stops scripts and styles from outside the build, and HTML from a string |
 | `tests/unit/devices.test.ts` | Each browser test runs on a phone and on a computer, also in CI |
+| `tests/unit/font.test.ts` | The font has one weight, only the letters of the page, and its licence |
 | `tests/unit/headers.test.ts` | The security headers in `public/_headers` and the settings of the Worker in `wrangler.json` |
 | `tests/unit/ste.test.ts`, `licences.test.ts`, `live-site.test.ts` | The checkers of the project itself; the name of the licence file |
 
@@ -32,7 +36,7 @@ Playwright runs each browser test in six projects: Chromium, Firefox and WebKit,
 
 | Workflow | When | Jobs |
 | --- | --- | --- |
-| `ci.yml` | Each push and pull request | Static checks, unit tests, browser tests in six projects. `ci-ok` passes only if all pass. |
+| `ci.yml` | Each push and pull request | Static checks, unit tests, browser tests in six projects, the scores of Lighthouse. `ci-ok` passes only if all pass. |
 | `security.yml` | Each push and pull request, and each Monday | CodeQL, OSV-Scanner, review of new dependencies, Semgrep, actionlint, zizmor, a list of software parts (SBOM). The job "Open alerts" fails while CodeQL or OSV-Scanner has an open finding. `security-ok` passes only if all pass. |
 | `scorecard.yml` | Each push to `main`, and each Monday | The OpenSSF Scorecard of the repository |
 | `zap.yml` | Each Monday | OWASP ZAP reads the live site and reports weak headers |
