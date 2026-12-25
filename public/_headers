@@ -1,6 +1,6 @@
 # The headers of each file of the site. Cloudflare reads this file and does not serve it.
 # A page cannot set these headers itself.
-# See docs/architecture.md, "Security and privacy". A test reads this file: tests/unit/headers.test.ts.
+# See docs/security.md. A test reads this file: tests/unit/headers.test.ts.
 
 /*
   Content-Security-Policy: base-uri 'none'; form-action 'none'; frame-ancestors 'none'
