@@ -54,7 +54,8 @@ The check of `live.yml` does two things. It finds a change that the host makes t
 
 - `pnpm run check:licences` fails if a package has a licence that the project does not accept. `scripts/licences.ts` has the list and the reasons.
 - pnpm installs the packages. `packageManager` in `package.json` names the version and its hash. The project uses pnpm 10, not pnpm 12. The dependency graph of GitHub cannot read the lockfile of pnpm 12 yet. Without it, Dependabot alerts and the review of new dependencies stop.
-- Dependabot asks for new versions each Monday. A version must be seven days old, because a bad release is often removed in that time.
+- Dependabot asks for new versions each Monday.
+- A version must be seven days old, because a bad release is often removed in that time. Dependabot has this rule in `cooldown`, and pnpm has it in `minimumReleaseAge`.
 - Patch and minor versions come in one pull request. It merges itself when `ci-ok` and `security-ok` pass.
 - A major version waits for a person.
 

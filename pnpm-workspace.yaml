@@ -1,3 +1,8 @@
+# pnpm takes a version only when it is seven days old (10,080 minutes). A bad release is often found and removed in that
+# time. Dependabot has the same rule (see .github/dependabot.yml), and it stops when the lockfile has a younger version.
+# If a security fix cannot wait, name its package in minimumReleaseAgeExclude, and remove the name after seven days.
+minimumReleaseAge: 10080
+
 # css-what 7 and domutils 3 have known vulnerabilities. SVGO and postcss-html still ask for them.
 # These lines give them the next versions. Remove a line when its package asks for a safe version.
 overrides:
