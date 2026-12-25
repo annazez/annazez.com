@@ -40,7 +40,7 @@ A code term, a link and a number are one word each. A heading and a table cell a
 
 ## The rules that only a person can check
 
-- One word for one thing. If the first paragraph says "stop", no other paragraph says "station" or "item" for the same thing.
+- One word for one thing. If the first paragraph says "brick", no other paragraph says "block" or "part" for the same thing.
 - Say what a thing does before you say how it does it.
 - Give the reason for a rule. A reader obeys a rule that has a reason.
 - Do not use a term of the team that a new reader cannot know. Explain it, or use common words.
@@ -48,10 +48,7 @@ A code term, a link and a number are one word each. A heading and a table cell a
 
 ## The texts of the page
 
-The texts that a visitor reads are not technical documents. They follow the content rules in [`AGENTS.md`](../AGENTS.md), not the limits above. Two programs help the writer.
-
-- `src/lib/typeset.ts` adds the non-breaking spaces. Do not type them.
-- A unit test fails if a stop has more than three sentences or more than six skills.
+The texts that a visitor reads are not technical documents. The limits above do not apply to them. The owner decides each sentence, as each other brick ([`docs/decisions.md`](decisions.md)).
 
 ## Commit messages
 

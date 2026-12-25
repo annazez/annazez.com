@@ -4,14 +4,14 @@ This document tells who decides in the project, who has which role, and what hap
 
 ## How the project decides
 
-The project has one owner, and the owner decides. [`AGENTS.md`](AGENTS.md) gives the principles of a decision in its section "How we decide".
+The project has one owner, and the owner decides. [`AGENTS.md`](AGENTS.md) tells how a decision about the page comes to be, in its section "How we build".
 
 1. A person or an AI agent proposes a change in an issue or in a pull request.
 2. A maintainer reviews the change as [`CONTRIBUTING.md`](CONTRIBUTING.md) tells.
 3. The owner decides when people do not agree.
-4. A change of a rule starts in `AGENTS.md`, in its own pull request, with the reason. The owner approves it.
+4. The owner can change each rule. The change is in `AGENTS.md`, with its reason.
 
-The site is about the owner. So the owner alone decides what the map says about her work.
+The site is about the owner. So the owner alone decides each part of the design and each text. [`docs/decisions.md`](docs/decisions.md) keeps her decisions with their reasons.
 
 ## Roles
 
